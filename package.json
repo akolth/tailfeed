@@ -17,7 +17,8 @@
     "web": "node --env-file-if-exists=.env web/dev.ts",
     "lend:repay": "node --env-file-if-exists=.env lend/src/repay.ts",
     "depth": "node --env-file-if-exists=.env aggregator/src/depth-check.ts",
-    "build:vercel": "node web/build-vercel.mjs"
+    "build:vercel": "node web/build-vercel.mjs",
+    "replay": "node --env-file-if-exists=.env publisher/src/replay.ts"
   },
   "engines": {
     "node": ">=23"

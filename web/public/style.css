@@ -122,6 +122,12 @@ td.tok a { text-decoration-color: transparent; }
 .status.stale::before { background: var(--cut); }
 .status.pending { color: var(--ink-2); }
 .status.pending::before { background: transparent; border: 1.5px dashed var(--ink-3); }
+.badge { display: inline-block; font: 500 11px var(--fig); letter-spacing: .04em; text-transform: uppercase; color: var(--held);
+  border: 1px solid var(--held); padding: 0 5px; vertical-align: 2px; margin-left: 4px; line-height: 16px; }
+.replay-note { margin-top: var(--s5); padding: var(--s3) var(--s4); border-left: 3px solid var(--held); background: color-mix(in srgb, var(--held) 7%, transparent);
+  display: grid; gap: var(--s2); max-width: 78ch; font-size: 15px; }
+.replay-note p { margin: 0; }
+.replay-note .quiet { font-size: 14px; }
 .mintref { font: 400 12px var(--fig); color: var(--ink-2); }
 /* messages inside tables wrap and read as text, not figures */
 td.err, td.note { white-space: normal; text-align: left; font-family: var(--body); }

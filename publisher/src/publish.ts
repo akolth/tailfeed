@@ -13,7 +13,8 @@ import { PublicKey, Transaction, sendAndConfirmTransaction } from "@solana/web3.
 import { EXIT_DROP, aggregate, apiBase, fetchPools } from "../../aggregator/src/aggregate.ts";
 import { withMeasuredDepth } from "../../aggregator/src/depth.ts";
 import { DEFAULT_SMOOTHER, step, type SmootherState } from "../../aggregator/src/smoother.ts";
-import { DEMO_FEEDS, connection, decodeFeed, feedPda, loadWallet, toWad, updateFeedIx, type Feed } from "./program.ts";
+import { DEMO_FEEDS, connection, decodeFeed, feedPda, loadWallet, toWad, updateFeedIx, type DemoFeed, type Feed } from "./program.ts";
+import { CANDLE_SEC, loadEpisode, replayAt } from "./replay.ts";
 
 const INTERVAL_SEC = Number(process.env.INTERVAL_SEC ?? 60);
 const LOG_DIR = new URL("../out/", import.meta.url);
@@ -42,12 +43,31 @@ async function readFeed(mint: PublicKey) {
 
 const close = (a: number, b: number) => Math.abs(a - b) <= Math.max(Math.abs(a), Math.abs(b)) * 1e-9;
 
-async function publishOne(symbol: string, mintStr: string) {
-  const mint = new PublicKey(mintStr);
-  const result = aggregate(mintStr, await withMeasuredDepth(mintStr, await fetchPools(mintStr), EXIT_DROP), source);
-  const before = await readFeed(mint);
+// The breaker demo's price: the episode candle due now, published once per 5-minute slot, and the
+// last close republished every 5 minutes after the episode ends (keeps its lend market quoting).
+function replayResult(f: DemoFeed, before: Feed, now: number) {
+  const r = replayAt(loadEpisode(f.replay!.episode), f.replay!.startedAt, now);
+  if (!r) return { skipped: "replay not started yet" };
+  if (r.held ? now - before.lastTs < CANDLE_SEC : before.lastTs >= r.slotStart) return { skipped: `replay candle ${r.index + 1} already published` };
+  return {
+    result: { priceUsd: r.priceUsd, confidenceUsd: 0, liquidityUsd: r.liquidityUsd, exitDepthUsd: r.exitDepthUsd, poolsUsed: 1, poolsRejected: [] as unknown[] },
+    src: `replay of ${f.replay!.episode}, candle ${r.index + 1}${r.held ? " (held after the episode)" : ""}`,
+  };
+}
 
+async function publishOne(f: DemoFeed) {
+  const { symbol, mint: mintStr } = f;
+  const mint = new PublicKey(mintStr);
+  const before = await readFeed(mint);
   const observedAt = Math.floor(Date.now() / 1000);
+  let result, src = source;
+  if (f.replay) {
+    const r = replayResult(f, before, observedAt);
+    if ("skipped" in r) return { symbol, skipped: r.skipped };
+    ({ result, src } = r);
+  } else {
+    result = aggregate(mintStr, await withMeasuredDepth(mintStr, await fetchPools(mintStr), EXIT_DROP), source);
+  }
   if (observedAt <= before.lastTs) return { symbol, skipped: "no newer observation" };
 
   const preview = step(toSmootherState(before), result.priceUsd, observedAt, DEFAULT_SMOOTHER);
@@ -86,7 +106,7 @@ async function publishOne(symbol: string, mintStr: string) {
     poolsRejected: result.poolsRejected.length,
     previewAgrees: agrees,
     signature: sig,
-    source,
+    source: src,
   };
   appendFileSync(LOG_FILE, JSON.stringify(entry) + "\n");
   return entry;
@@ -102,7 +122,7 @@ const withTimeout = <T>(p: Promise<T>, ms: number): Promise<T> =>
 
 // Returns how many feeds the round wrote (or deliberately skipped); 0 means every one failed.
 async function round(): Promise<number> {
-  const results = await Promise.allSettled(DEMO_FEEDS.map((f) => withTimeout(publishOne(f.symbol, f.mint), FEED_TIMEOUT_MS)));
+  const results = await Promise.allSettled(DEMO_FEEDS.map((f) => withTimeout(publishOne(f), FEED_TIMEOUT_MS)));
   const t = new Date().toISOString().slice(11, 19);
   results.forEach((r, i) => {
     const sym = DEMO_FEEDS[i].symbol.padEnd(9);

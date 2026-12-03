@@ -30,6 +30,12 @@
       "feedMint": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
       "collateralMint": "D5jt7MKkCzbqPbY4yD2bvWqMisjRxHUXYJHCAaZop1EA",
       "market": "7bk15bQKCZZazbdsdbe52JvATqVN8GoUYKEZUQbH3a5S"
+    },
+    {
+      "symbol": "INF replay",
+      "feedMint": "AhAFh7DWjKLrpxzc48BhSvDeLTH4ibhKjut9RXeMA1Z1",
+      "collateralMint": "5kpMrb3XdckrSEzbBKwHJqVooWhndotrCTH8uA8uKuH2",
+      "market": "4PFEm8seHdfwskwngPp4ma1cxcex8Xb2RBdQjs15gKeK"
     }
   ]
 }

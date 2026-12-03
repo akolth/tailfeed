@@ -12,7 +12,7 @@ async function load() {
     now,
     feeds: DEMO_FEEDS.map((f, i) => {
       const acc = infos[i];
-      if (!acc) return { symbol: f.symbol, mint: f.mint, feed: pdas[i].toBase58(), missing: true };
+      if (!acc) return { symbol: f.symbol, mint: f.mint, feed: pdas[i].toBase58(), missing: true, ...(f.replay && { replay: f.replay }) };
       const d = decodeFeed(acc.data);
       return {
         symbol: f.symbol,
@@ -31,6 +31,7 @@ async function load() {
         ageSec: now - d.lastTs,
         lastSlot: d.lastSlot,
         publisher: d.publisher.toBase58(),
+        ...(f.replay && { replay: f.replay }),
       };
     }),
   };

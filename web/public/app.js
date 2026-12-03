@@ -75,7 +75,8 @@ const pctLabel = (p) => (p < 10 ? p.toFixed(1) : p.toFixed(0)) + "%";
 const tokens = (n) => (n >= 1000 ? Math.round(n).toLocaleString("en-US") : n.toLocaleString("en-US", { maximumSignificantDigits: 4 }));
 
 // ---------- feeds: mint is the key, because tickers collide ----------
-const unpublished = (f) => !f.missing && (f.status === "initialised" || !(f.spot > 0));
+// a feed's first observation is stored with status "initialised"; it is unpublished only with no price at all
+const unpublished = (f) => !f.missing && !(f.spot > 0);
 const usable = (f) => !f.missing && !unpublished(f);
 let dupTickers = new Set();
 function noteDups(feeds) {
@@ -85,7 +86,8 @@ function noteDups(feeds) {
 }
 const isDup = (f) => dupTickers.has(f.symbol.toLowerCase());
 // a ticker, plus the start of the mint when another feed shares it
-const tick = (f) => esc(f.symbol) + (isDup(f) ? ` <span class="mintref">${f.mint.slice(0, 4)}…</span>` : "");
+const tick = (f) => esc(f.symbol) + (isDup(f) ? ` <span class="mintref">${f.mint.slice(0, 4)}…</span>` : "") +
+  (f.replay ? ` <span class="badge" title="Replays a real past episode, not today's market">replay</span>` : "");
 const tickText = (f) => f.symbol + (isDup(f) ? ` · ${f.mint.slice(0, 4)}…` : "");
 const feedHref = (f) => `#/feed/${encodeURIComponent(isDup(f) ? f.mint : f.symbol)}`;
 const findFeed = (feeds, key) => feeds.find((x) => x.mint === key) ?? feeds.find((x) => x.symbol.toLowerCase() === key.toLowerCase());
@@ -101,7 +103,7 @@ function status(f) {
   if (f.missing) return `<span class="status stale">missing</span>`;
   if (unpublished(f)) return `<span class="status pending">not published</span>`;
   if (f.ageSec > MAX_FEED_AGE) return `<span class="status stale">stale</span>`;
-  const label = { "confirmed-jump": "jump confirmed", held: `held ${f.pendingCount ?? ""}/3` }[f.status] ?? f.status;
+  const label = { "confirmed-jump": "jump confirmed", held: `held ${f.pendingCount ?? ""}/3`, initialised: "first update" }[f.status] ?? f.status;
   return `<span class="status ${esc(f.status)}">${esc(label)}</span>`;
 }
 
@@ -242,6 +244,31 @@ function drawDepthFigure(fig, all, emptyText = "No feeds have been published yet
 }
 
 // ---------- one feed: its sheet, and charts rebuilt from onchain FeedUpdated events ----------
+// ---------- breaker demo: a feed that replays a real episode ----------
+const REPLAY_CANDLE_SEC = 300;
+const replayToken = (f) => f.symbol.replace(/\s*replay$/i, "").replace(/^INF$/, "INFINITE");
+function replayNote(f) {
+  const r = f.replay;
+  const total = (Date.parse(r.to) - Date.parse(r.from)) / 1000 / REPLAY_CANDLE_SEC + 1;
+  const now = Math.floor(Date.now() / 1000);
+  const n = Math.min(total, Math.floor((now - r.startedAt) / REPLAY_CANDLE_SEC) + 1);
+  const hhmm = (iso) => iso.slice(11, 16);
+  const candleTime = new Date(Date.parse(r.from) + (n - 1) * REPLAY_CANDLE_SEC * 1000).toISOString();
+  const progress = n >= total
+    ? `The episode has finished: the feed holds the last close (${hhmm(r.to)} UTC) and republishes it every 5 minutes.`
+    : `Now playing candle ${n} of ${total}, the close at ${hhmm(candleTime)} UTC on the day.`;
+  return `<div class="replay-note">
+    <p><b>Breaker demo, replaying real data.</b> This feed republishes ${esc(replayToken(f))}'s real 5-minute closes from
+      ${r.from.slice(8, 10)} Nov, ${hhmm(r.from)}–${hhmm(r.to)} UTC (Coingecko API), one every 5 minutes, through the same onchain
+      circuit breaker as the live feeds. Only the timestamps are new. ${progress}</p>
+    <p class="quiet">What to watch: at 14:10 the price fell 59% and the collateral price followed at once; a lender should never be slow to see a fall.
+      At 14:15 it jumped 8.7×: the breaker held it for two candles and accepted it on the third, so a lender reading this feed would not
+      have revalued the collateral 8.7× inside five minutes. That pump was real (the price held), and the breaker doesn't say otherwise; it just waits for confirmation.
+      At 15:30 a one-candle +58% spike was held and then dropped. Liquidity and exit depth are modelled (a constant-product pool sized
+      from a 1 Dec measurement of the same pool), not recorded.</p>
+  </div>`;
+}
+
 async function feedPage(key) {
   view.innerHTML = `<div class="loading">Loading ${esc(key.length > 20 ? short(key) : key)}…</div>`;
   let feeds;
@@ -253,7 +280,9 @@ async function feedPage(key) {
     <div class="crumb"><a href="#/">Feeds</a> / ${tick(f)}</div>
     <div class="sheet-title"><h1>${esc(f.symbol)}</h1>${status(f)}</div>
     <div class="ids">
-      <span>Token <a href="https://solscan.io/token/${esc(f.mint)}" target="_blank" rel="noopener">${esc(f.mint)}</a> (mainnet)</span>
+      ${f.replay
+        ? `<span>Replays ${esc(replayToken(f))} <a href="https://solscan.io/token/${esc(f.replay.sourceMint)}" target="_blank" rel="noopener">${esc(f.replay.sourceMint)}</a> (mainnet)</span>`
+        : `<span>Token <a href="https://solscan.io/token/${esc(f.mint)}" target="_blank" rel="noopener">${esc(f.mint)}</a> (mainnet)</span>`}
       <span>Feed account <a href="${explorer("address", f.feed)}" target="_blank" rel="noopener">${esc(f.feed)}</a> (devnet)</span>
     </div>`;
   if (!usable(f)) {
@@ -263,13 +292,13 @@ async function feedPage(key) {
     return;
   }
 
-  view.innerHTML = head + `
+  view.innerHTML = head + (f.replay ? replayNote(f) : "") + `
     <dl class="kv">
       ${[
-        ["Spot", price(f.spot), "liquidity-weighted median of pools"],
+        ["Spot", price(f.spot), f.replay ? "close of the replayed candle" : "liquidity-weighted median of pools"],
         ["Collateral price", price(f.collateral), "lowest of spot, ~30-min average, pending fall"],
         ["Exit depth", usd(f.exitDepthUsd), "sellable before the price drops 5%"],
-        ["Pool liquidity", usd(f.liquidityUsd), `${f.poolsUsed} pool${f.poolsUsed === 1 ? "" : "s"} used · ${pctLabel(sellable)} sellable`],
+        ["Pool liquidity", usd(f.liquidityUsd), f.replay ? "modelled from a 1 Dec measurement of the pool" : `${f.poolsUsed} pool${f.poolsUsed === 1 ? "" : "s"} used · ${pctLabel(sellable)} sellable`],
         ["Lendable", usd2(f.exitDepthUsd * LTV), "exit depth × 50% LTV, all borrowers"],
         ["Last update", ago(f.ageSec), `slot ${f.lastSlot.toLocaleString("en-US")}`],
       ].map(([k, v, s]) => `<div><dt>${k}</dt><dd>${v}<small>${s}</small></dd></div>`).join("")}

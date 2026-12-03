@@ -5,6 +5,8 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { Connection, Keypair, PublicKey, SystemProgram, TransactionInstruction } from "@solana/web3.js";
+// written by `npm run replay -- --start`; null when no replay is running
+import replayCfg from "../replay/current.json" with { type: "json" };
 
 export const PROGRAM_ID = new PublicKey("4VknSN9bJYo7FZfCB3Cas9WWZLMQPwQZo6Myg3LZfEwv");
 export const WAD = 10n ** 18n;
@@ -156,13 +158,16 @@ export function decodeFeed(data: Buffer): Feed {
   return { mint, spot, ema, collateral, conf, pending, pendingCount, pendingDir, status, liquidityUsd, exitDepthUsd, poolsUsed, lastTs, lastSlot, publisher };
 }
 
-// Tokens the demo tracks: real Solana long-tail mints from research/survey.json.
-export const DEMO_FEEDS: { symbol: string; mint: string }[] = [
+// Tokens the demo tracks: real Solana long-tail mints from research/survey.json, plus the breaker
+// demo: a feed replaying a real episode (publisher/src/replay.ts). Its "mint" is a stand-in address.
+export type DemoFeed = { symbol: string; mint: string; replay?: typeof replayCfg };
+export const DEMO_FEEDS: DemoFeed[] = [
   { symbol: "INFINITE", mint: "daKZvBEvEvtnX5nhHjoNiuSTWQu5EFWBEJDPkZnm7or" },
   { symbol: "SI", mint: "DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP" },
   { symbol: "baton", mint: "Hg5Ja55T5wESq4vyFoiVCMeHXtGyVA69X2UHq8hgpump" },
   { symbol: "WOJAK", mint: "8J69rbLTzWWgUJziFY8jeu5tDwEPBwUz4pKBMr5rpump" },
   { symbol: "Fartcoin", mint: "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump" },
+  ...(replayCfg ? [{ symbol: replayCfg.symbol, mint: replayCfg.mint, replay: replayCfg }] : []),
 ];
 
 // Checked on load. Mints are the key everywhere, so they must be unique. Tickers may repeat (the
