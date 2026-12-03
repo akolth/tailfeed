@@ -6,6 +6,7 @@
   <title>Tailfeed</title>
   <meta name="description" content="Collateral price and exit depth for Solana tokens no oracle covers, published onchain. Data by Coingecko API." />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <script>try { const t = localStorage.getItem("tf-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch {}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,600;112,700;125,800&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -25,6 +26,7 @@
         <a href="#/method" data-nav="method">Method</a>
       </nav>
       <span class="net" id="net">Solana devnet</span>
+      <button type="button" class="theme" id="theme" aria-label="Switch colour theme">Dark</button>
     </div>
   </header>
 

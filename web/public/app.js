@@ -5,8 +5,41 @@ const ORACLE = "4VknSN9bJYo7FZfCB3Cas9WWZLMQPwQZo6Myg3LZfEwv";
 const LEND = "4MUprZtrMJFYjZkLXjJfuDrJiK6HK5iofNJFet6hcQwS";
 const MAX_FEED_AGE = 600; // the lend markets refuse feeds older than this
 const LTV = 0.5;
-const C = { ink: "#14213d", ink2: "#55607a", ink3: "#8a93a8", rule: "#eceff4", held: "#a8670b" };
+// chart colours come from the stylesheet's tokens, so they follow the light or dark theme
+const C = {};
+function readColours() {
+  const cs = getComputedStyle(document.documentElement), v = (n) => cs.getPropertyValue(n).trim();
+  Object.assign(C, { ink: v("--ink"), ink2: v("--ink-2"), ink3: v("--ink-3"), rule: v("--rule"), held: v("--held"), sheet: v("--sheet") });
+}
+readColours();
+const chartColours = () => ({
+  layout: { background: { color: C.sheet }, textColor: C.ink2 },
+  grid: { vertLines: { visible: false }, horzLines: { color: C.rule } },
+  crosshair: { mode: 0, vertLine: { color: C.ink3, labelBackgroundColor: C.ink }, horzLine: { color: C.ink3, labelBackgroundColor: C.ink } },
+});
+// "#rrggbb" at an opacity, for the depth area fill
+const fade = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${a})`;
 const view = document.getElementById("view");
+
+// ---------- theme: follows the system until the switch is used, then remembers the choice ----------
+const themeBtn = document.getElementById("theme");
+const darkMq = matchMedia("(prefers-color-scheme: dark)");
+const isDark = () => (document.documentElement.dataset.theme ?? (darkMq.matches ? "dark" : "light")) === "dark";
+let retheme = () => {};
+function themeChanged() {
+  readColours();
+  themeBtn.textContent = isDark() ? "Light" : "Dark";
+  themeBtn.setAttribute("aria-label", isDark() ? "Switch to light theme" : "Switch to dark theme");
+  retheme();
+}
+themeBtn.addEventListener("click", () => {
+  const next = isDark() ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("tf-theme", next); } catch {}
+  themeChanged();
+});
+darkMq.addEventListener("change", themeChanged);
+themeChanged();
 
 // The skip link must not touch the hash, which drives routing.
 document.getElementById("skip").addEventListener("click", (e) => { e.preventDefault(); view.focus(); });
@@ -84,6 +117,7 @@ let cleanup = () => {};
 async function route() {
   cleanup();
   cleanup = () => {};
+  retheme = () => {};
   const [, page = "", arg] = location.hash.replace(/^#/, "").split("/");
   const nav = page === "feed" || page === "" ? "feeds" : page;
   document.querySelectorAll("[data-nav]").forEach((a) => {
@@ -245,12 +279,12 @@ async function feedPage(key) {
       <div class="section-head"><h2>Spot and collateral price</h2><span class="quiet" id="range">Reading update events from devnet…</span></div>
       <div class="chart-sheet">
         <div class="legend">
-          <span><i style="background:${C.ink3}"></i>Spot</span>
-          <span><i style="background:${C.ink};height:3px"></i>Collateral price</span>
-          <span><i style="background:${C.held};height:8px;width:8px"></i>Held by the circuit breaker</span>
+          <span><i data-c="ink3" style="background:${C.ink3}"></i>Spot</span>
+          <span><i data-c="ink" style="background:${C.ink};height:3px"></i>Collateral price</span>
+          <span><i data-c="held" style="background:${C.held};height:8px;width:8px"></i>Held by the circuit breaker</span>
           <span><i class="k-jump"></i>Jump confirmed</span>
         </div>
-        <div class="chart" id="price-chart"></div>
+        <div class="chart" id="price-chart" data-mint="${esc(f.mint)}"></div>
       </div>
     </section>
 
@@ -268,9 +302,10 @@ async function feedPage(key) {
       <p class="source">Source: Coingecko API pool data, published by Tailfeed. Rebuilt from the program's FeedUpdated events.</p>
     </section>`;
 
-  try {
-    const { events } = await getJSON(`/api/history?mint=${encodeURIComponent(f.mint)}&limit=180`);
-    if (!document.getElementById("updates")) return; // the reader has moved to another page
+  // Each update is one devnet transaction read back through a rate-limited RPC, so ask for the
+  // last 40 first (a few seconds) and draw, then fill in the last 180 behind it.
+  const here = () => document.getElementById("price-chart")?.dataset.mint === f.mint; // still on this feed's page
+  const show = (events) => {
     drawCharts(events);
     if (!events.length) {
       document.getElementById("updates").innerHTML = msgRow(6, "note", "No updates found in the recent transaction history.");
@@ -285,8 +320,21 @@ async function feedPage(key) {
         <td>${status({ ...e, ageSec: 0 })}</td>
         <td><a href="${explorer("tx", e.signature)}" target="_blank" rel="noopener">${short(e.signature)}</a></td>
       </tr>`).join("");
+  };
+  try {
+    const first = await getJSON(`/api/history?mint=${encodeURIComponent(f.mint)}&limit=40`);
+    if (!here()) return;
+    show(first.events);
+    if (first.events.length < 40) return; // that was all of it
+    document.getElementById("range").textContent += " · loading earlier updates…";
+    try {
+      const full = await getJSON(`/api/history?mint=${encodeURIComponent(f.mint)}&limit=180`);
+      if (here()) show(full.events);
+    } catch {
+      if (here()) document.getElementById("range").textContent = document.getElementById("range").textContent.replace(" · loading earlier updates…", "");
+    }
   } catch (e) {
-    if (!document.getElementById("price-chart")) return;
+    if (!here()) return;
     document.getElementById("price-chart").innerHTML = `<p class="err">Couldn't load the update history: ${esc(e.message)}</p>`;
     document.getElementById("range").textContent = "";
     document.getElementById("updates").innerHTML = "";
@@ -294,6 +342,8 @@ async function feedPage(key) {
 }
 
 function drawCharts(events) {
+  cleanup(); // a redraw (the fuller history arriving) replaces the charts already there
+  cleanup = () => {};
   const LC = window.LightweightCharts;
   const priceEl = document.getElementById("price-chart");
   const depthEl = document.getElementById("depth-chart");
@@ -315,11 +365,10 @@ function drawCharts(events) {
   const minMove = Number.isFinite(lo) && lo < 1 ? 10 ** -priceDigits(lo) : 0.0001;
   const priceFormat = { type: "custom", formatter: price, minMove };
   const base = {
-    layout: { background: { color: "#ffffff" }, textColor: C.ink2, fontFamily: "IBM Plex Mono, monospace", fontSize: 11 },
-    grid: { vertLines: { visible: false }, horzLines: { color: C.rule } },
+    ...chartColours(),
+    layout: { ...chartColours().layout, fontFamily: "IBM Plex Mono, monospace", fontSize: 11 },
     rightPriceScale: { borderVisible: false },
     timeScale: { borderColor: C.ink, timeVisible: true, secondsVisible: false, rightOffset: 3 },
-    crosshair: { mode: 0, vertLine: { color: C.ink3, labelBackgroundColor: C.ink }, horzLine: { color: C.ink3, labelBackgroundColor: C.ink } },
     handleScroll: { mouseWheel: false, pressedMouseMove: true },
     handleScale: { mouseWheel: false, pinch: true, axisPressedMouseMove: true },
     autoSize: true,
@@ -330,19 +379,28 @@ function drawCharts(events) {
   spot.setData(pts.map((e) => ({ time: e.observedAt, value: e.spot })));
   coll.setData(pts.map((e) => ({ time: e.observedAt, value: e.collateral })));
   // no marker text: consecutive held updates overlap and clip at the edge; the legend names the square
-  spot.setMarkers(pts.filter((e) => e.status === "held" || e.status === "confirmed-jump").map((e) => ({
+  const markers = () => spot.setMarkers(pts.filter((e) => e.status === "held" || e.status === "confirmed-jump").map((e) => ({
     time: e.observedAt, position: "aboveBar",
     shape: e.status === "held" ? "square" : "arrowDown",
     color: e.status === "held" ? C.held : C.ink,
   })));
+  markers();
   pc.timeScale().fitContent();
 
   const dc = LC.createChart(depthEl, { ...base, localization: { priceFormatter: (n) => usd(n) } });
-  const depth = dc.addAreaSeries({ lineColor: C.ink, topColor: "rgba(20,33,61,.12)", bottomColor: "rgba(20,33,61,0)", lineWidth: 1, lineType: 1, priceLineVisible: false });
+  const area = () => ({ lineColor: C.ink, topColor: fade(C.ink, 0.12), bottomColor: fade(C.ink, 0) });
+  const depth = dc.addAreaSeries({ ...area(), lineWidth: 1, lineType: 1, priceLineVisible: false });
   depth.setData(pts.map((e) => ({ time: e.observedAt, value: e.exitDepthUsd })));
   dc.timeScale().fitContent();
   pc.timeScale().subscribeVisibleLogicalRangeChange((r) => r && dc.timeScale().setVisibleLogicalRange(r));
   cleanup = () => { pc.remove(); dc.remove(); };
+  retheme = () => {
+    for (const c of [pc, dc]) c.applyOptions({ ...chartColours(), timeScale: { borderColor: C.ink } });
+    spot.applyOptions({ color: C.ink3 }); coll.applyOptions({ color: C.ink }); markers();
+    depth.applyOptions(area());
+    // the legend swatches are inline styles from C; repaint them too
+    document.querySelectorAll(".legend [data-c]").forEach((i) => { i.style.background = C[i.dataset.c]; });
+  };
 }
 
 // ---------- borrow: simulate the lend program's quote, shown as a haircut ledger ----------
@@ -350,6 +408,62 @@ function drawCharts(events) {
 function parseUsd(s) {
   const m = /^\$?\s*(\d+(?:\.\d+)?|\.\d+)\s*([kmb])?$/i.exec(String(s).replace(/[,\s]/g, ""));
   return m ? Number(m[1]) * ({ k: 1e3, m: 1e6, b: 1e9 }[(m[2] ?? "").toLowerCase()] ?? 1) : NaN;
+}
+
+// one row of the collateral picker: ticker and status, then what a lender cares about
+function optionBody(f, isOpen) {
+  return `<span class="opt-top"><span class="opt-sym">${tick(f)}</span><span class="opt-dep">${usd(f.exitDepthUsd)} <small>exit depth</small></span></span>
+    <span class="opt-sub">${isOpen ? `${price(f.collateral)} · liquidity ${compact(f.liquidityUsd)} · ${ago(f.ageSec)}` : `<span class="cut">Feed stale (${ago(f.ageSec)}), market closed</span>`}</span>`;
+}
+
+// Listbox for the collateral token: a native <select> can only show one line of plain text per option.
+function wirePicker(onPick) {
+  const btn = document.getElementById("sym-btn"), list = document.getElementById("sym-list"), input = document.getElementById("sym");
+  const opts = [...list.querySelectorAll("[role=option]")];
+  const usableOpts = () => opts.filter((o) => o.getAttribute("aria-disabled") !== "true");
+  let active = null;
+  const show = () => {
+    const cur = opts.find((o) => o.dataset.mint === input.value);
+    btn.innerHTML = cur ? cur.innerHTML : `<span class="opt-sub">No token</span>`;
+  };
+  const setActive = (o) => {
+    opts.forEach((x) => x.classList.toggle("active", x === o));
+    active = o;
+    if (!o) return;
+    list.setAttribute("aria-activedescendant", o.id);
+    // keep the active row in view by scrolling the list only, never the page
+    if (o.offsetTop < list.scrollTop) list.scrollTop = o.offsetTop;
+    else if (o.offsetTop + o.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = o.offsetTop + o.offsetHeight - list.clientHeight;
+  };
+  const openList = () => {
+    list.hidden = false; btn.setAttribute("aria-expanded", "true");
+    setActive(opts.find((o) => o.dataset.mint === input.value) ?? usableOpts()[0]);
+    list.focus({ preventScroll: true });
+  };
+  const close = (refocus = true) => { list.hidden = true; btn.setAttribute("aria-expanded", "false"); if (refocus) btn.focus(); };
+  const choose = (o) => {
+    if (!o || o.getAttribute("aria-disabled") === "true") return;
+    opts.forEach((x) => x.setAttribute("aria-selected", String(x === o)));
+    const changed = input.value !== o.dataset.mint;
+    input.value = o.dataset.mint; show(); close();
+    if (changed) onPick();
+  };
+  btn.addEventListener("click", () => (list.hidden ? openList() : close()));
+  btn.addEventListener("keydown", (e) => { if (["ArrowDown", "ArrowUp"].includes(e.key)) { e.preventDefault(); openList(); } });
+  list.addEventListener("click", (e) => choose(e.target.closest("[role=option]")));
+  list.addEventListener("mousemove", (e) => { const o = e.target.closest("[role=option]"); if (o && o !== active && o.getAttribute("aria-disabled") !== "true") setActive(o); });
+  list.addEventListener("keydown", (e) => {
+    const u = usableOpts(), i = u.indexOf(active);
+    const go = { ArrowDown: u[Math.min(u.length - 1, i + 1)], ArrowUp: u[Math.max(0, i - 1)], Home: u[0], End: u[u.length - 1] }[e.key];
+    if (go) { e.preventDefault(); setActive(go); }
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(active); }
+    else if (e.key === "Escape") { e.preventDefault(); close(); }
+    else if (e.key === "Tab") close(false);
+  });
+  const outside = (e) => { if (!list.hidden && !e.target.closest("#picker")) close(false); };
+  document.addEventListener("pointerdown", outside);
+  show();
+  return { disable() { btn.disabled = true; }, teardown() { document.removeEventListener("pointerdown", outside); } };
 }
 
 async function borrowPage(preset) {
@@ -364,9 +478,16 @@ async function borrowPage(preset) {
       Tailfeed Lend reads the onchain feed and lends only against what it could recover by selling.</p>
     <div class="borrow">
       <form class="terms" id="terms">
-        <label for="sym">Collateral token
-          <select id="sym">${markets.map((f) => `<option value="${esc(f.mint)}" ${f === pick ? "selected" : ""} ${open(f) ? "" : "disabled"}>${esc(tickText(f))}${open(f) ? "" : " (stale)"}</option>`).join("")}</select>
-        </label>
+        <div class="field">
+          <span class="field-label" id="sym-label">Collateral token</span>
+          <input type="hidden" id="sym" value="${esc(pick?.mint ?? "")}" />
+          <div class="picker" id="picker">
+            <button type="button" class="picker-btn" id="sym-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="sym-label sym-btn"></button>
+            <ul class="picker-list" id="sym-list" role="listbox" tabindex="-1" aria-labelledby="sym-label" hidden>${markets.map((f, i) => `
+              <li role="option" id="opt-${i}" data-mint="${esc(f.mint)}" aria-selected="${f === pick}" ${open(f) ? "" : `aria-disabled="true"`}>${optionBody(f, open(f))}</li>`).join("")}
+            </ul>
+          </div>
+        </div>
         <label for="amt">Deposit, valued at spot (USD)
           <input id="amt" inputmode="decimal" value="50000" autocomplete="off" />
         </label>
@@ -379,8 +500,10 @@ async function borrowPage(preset) {
 
   const sym = document.getElementById("sym");
   const amt = document.getElementById("amt");
+  const picker = wirePicker(() => run());
+  cleanup = () => picker.teardown();
   if (!markets.length) {
-    sym.disabled = amt.disabled = true;
+    picker.disable(); amt.disabled = true;
     document.querySelectorAll(".presets button").forEach((b) => (b.disabled = true));
     document.getElementById("out").innerHTML = loadErr
       ? `<p class="err">Couldn't read the feeds: ${esc(loadErr)}</p>`
@@ -407,7 +530,6 @@ async function borrowPage(preset) {
   };
   let t;
   amt.addEventListener("input", () => { clearTimeout(t); t = setTimeout(run, 350); });
-  sym.addEventListener("change", run);
   document.getElementById("terms").addEventListener("submit", (e) => { e.preventDefault(); run(); });
   document.querySelectorAll(".presets button").forEach((b) => b.addEventListener("click", () => { amt.value = b.dataset.v; run(); }));
   run();

@@ -23,10 +23,10 @@ export const findFeed = (key: string | null) =>
 
 export const query = (req: IncomingMessage) => new URL(req.url ?? "/", "http://local").searchParams;
 
-export function send(res: ServerResponse, status: number, body: unknown, cacheSec = 0) {
+export function send(res: ServerResponse, status: number, body: unknown, cacheSec = 0, staleSec = cacheSec * 4) {
   res.statusCode = status;
   res.setHeader("content-type", "application/json");
-  if (cacheSec > 0 && status === 200) res.setHeader("cache-control", `public, s-maxage=${cacheSec}, stale-while-revalidate=${cacheSec * 4}`);
+  if (cacheSec > 0 && status === 200) res.setHeader("cache-control", `public, s-maxage=${cacheSec}, stale-while-revalidate=${staleSec}`);
   res.end(JSON.stringify(body));
 }
 
