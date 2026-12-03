@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { clmmDepth, constantProductDepth, dlmmDepth } from "../src/depth.ts";
+import { clmmDepth, constantProductDepth, dlmmDepth, getAccounts } from "../src/depth.ts";
 import { aggregate } from "../src/aggregate.ts";
 
 const near = (a: number, b: number, rel = 1e-6) => assert.ok(Math.abs(a - b) <= Math.abs(b) * rel, `${a} vs ${b}`);
@@ -56,4 +56,36 @@ test("aggregate uses measured depth and drops excluded pools", () => {
   assert.equal(f.poolsUsed, 2);
   assert.equal(f.exitDepthMeasuredPct, 50);
   assert.match(f.poolsRejected[0].reason, /bonding curve/);
+});
+
+// ---- mainnet RPC throttling: a fake RPC stands in for the network ----
+async function withFakeRpc(handler: (n: number) => Response | Promise<Response>, run: () => Promise<void>) {
+  const realFetch = globalThis.fetch, realUrl = process.env.MAINNET_RPC_URL;
+  process.env.MAINNET_RPC_URL = "http://fake-rpc.test";
+  let n = 0;
+  globalThis.fetch = (async () => handler(++n)) as typeof fetch;
+  try { await run(); } finally {
+    globalThis.fetch = realFetch;
+    if (realUrl === undefined) delete process.env.MAINNET_RPC_URL; else process.env.MAINNET_RPC_URL = realUrl;
+  }
+}
+const okAccounts = () => new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: { value: [null] } }), { status: 200 });
+
+test("a rate-limited mainnet read is retried instead of falling back", async () => {
+  await withFakeRpc((n) => (n === 1 ? new Response("slow down", { status: 429 }) : okAccounts()), async () => {
+    assert.deepEqual(await getAccounts(["pool"]), [null]);
+  });
+});
+
+test("mainnet reads are capped at 4 in flight", async () => {
+  let inFlight = 0, peak = 0;
+  await withFakeRpc(async () => {
+    peak = Math.max(peak, ++inFlight);
+    await new Promise((r) => setTimeout(r, 10));
+    inFlight--;
+    return okAccounts();
+  }, async () => {
+    await Promise.all(Array.from({ length: 20 }, () => getAccounts(["pool"])));
+  });
+  assert.equal(peak, 4);
 });

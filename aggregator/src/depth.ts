@@ -88,17 +88,46 @@ const Q64 = 2 ** 64;
 export function mainnetRpc() {
   return process.env.MAINNET_RPC_URL || "";
 }
+// A fresh process has no cached pool shapes, so its first round reads every feed's pools at once.
+// Unthrottled, that burst got rate-limited (429) and the round fell back to the formula, reading
+// low. So: at most RPC_CONCURRENCY requests in flight, and 429s and 5xx retried with backoff.
+const RPC_CONCURRENCY = Number(process.env.MAINNET_RPC_CONCURRENCY ?? 4);
+const RETRIES = 3;
+const RETRY_BASE_MS = Number(process.env.MAINNET_RPC_RETRY_MS ?? 400);
+let inFlight = 0;
+const waiting: (() => void)[] = [];
+async function slot<T>(work: () => Promise<T>): Promise<T> {
+  if (inFlight >= RPC_CONCURRENCY) await new Promise<void>((r) => waiting.push(r));
+  inFlight++;
+  try {
+    return await work();
+  } finally {
+    inFlight--;
+    waiting.shift()?.();
+  }
+}
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 async function rpc(method: string, params: unknown[]) {
-  const res = await fetch(mainnetRpc(), {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-    signal: AbortSignal.timeout(20_000),
-  });
-  if (!res.ok) throw new Error(`mainnet RPC ${res.status}`);
-  const j = (await res.json()) as any;
-  if (j.error) throw new Error(`mainnet RPC: ${j.error.message}`);
-  return j.result;
+  for (let attempt = 0; ; attempt++) {
+    const res = await slot(() => fetch(mainnetRpc(), {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+      signal: AbortSignal.timeout(20_000),
+    }));
+    const retryable = res.status === 429 || res.status >= 500;
+    if (retryable && attempt < RETRIES) {
+      // honour Retry-After when the provider sends it, else back off 400 ms, 1.2 s, 3.6 s
+      const after = Number(res.headers.get("retry-after"));
+      await sleep(after > 0 ? Math.min(after, 10) * 1000 : RETRY_BASE_MS * 3 ** attempt);
+      continue;
+    }
+    if (!res.ok) throw new Error(`mainnet RPC ${res.status}`);
+    const j = (await res.json()) as any;
+    if (j.error) throw new Error(`mainnet RPC: ${j.error.message}`);
+    return j.result;
+  }
 }
 export async function getAccounts(keys: string[]): Promise<({ owner: string; data: Buffer } | null)[]> {
   const out: ({ owner: string; data: Buffer } | null)[] = [];
