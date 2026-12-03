@@ -4,9 +4,9 @@
 import { createHash } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { Connection, PublicKey } from "@solana/web3.js";
-import { DEMO_FEEDS, PROGRAM_ID, decodeFeed, feedPda } from "../publisher/src/program.ts";
-import { LEND_PROGRAM_ID } from "../lend/src/client.ts";
-import devnet from "../lend/devnet.json" with { type: "json" };
+import { DEMO_FEEDS, PROGRAM_ID, decodeFeed, feedPda } from "../../publisher/src/program.ts";
+import { LEND_PROGRAM_ID } from "../../lend/src/client.ts";
+import devnet from "../../lend/devnet.json" with { type: "json" };
 
 export { DEMO_FEEDS, PROGRAM_ID, LEND_PROGRAM_ID, decodeFeed, feedPda, devnet };
 

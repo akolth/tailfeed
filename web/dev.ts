@@ -1,4 +1,4 @@
-// Local dev server for the explorer: serves web/public and runs api/*.ts the way a serverless host
+// Local dev server for the explorer: serves web/public and runs web/api/*.ts the way a serverless host
 // would. Reads SOLANA_RPC_URL from .env (server side only).
 //   npm run web      ->  http://localhost:5173
 
@@ -31,7 +31,7 @@ createServer(async (req, res) => {
   if (api) {
     try {
       res.setHeader("vary", "Cookie"); // so the browser doesn't serve live data cached before a toggle
-      const mod = await import(`../api/${api[1]}.ts`);
+      const mod = await import(`./api/${api[1]}.ts`);
       return await mod.default(req, res);
     } catch {
       res.statusCode = 404;

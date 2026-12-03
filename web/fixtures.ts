@@ -1,6 +1,6 @@
 // Dev-only fixtures for break-testing the explorer. web/dev.ts serves these in place of the live
 // /api/* responses when the `tf-data` cookie is set (the Demo / Worst case toggle sets it). Same
-// shapes as api/feeds.ts, api/history.ts and api/quote.ts. Never deployed: only dev.ts imports it.
+// shapes as web/api/feeds.ts, history.ts and quote.ts. Never deployed: only dev.ts imports it.
 
 export type DataState = "worst" | "empty" | "one" | "many" | "error";
 export const STATES: DataState[] = ["worst", "empty", "one", "many", "error"];

@@ -1,6 +1,9 @@
 // Build the explorer for Vercel using its Build Output API (.vercel/output): the static site from
-// web/public, and each api/*.ts route bundled by esbuild into one self-contained Node function.
+// web/public, and each web/api/*.ts route bundled by esbuild into one self-contained Node function.
 // Bundling avoids relying on Vercel's TypeScript handling of the repo's `.ts` imports.
+// The routes live in web/api, not a top-level api/: Vercel auto-builds a top-level api/ folder
+// itself, unbundled, and its build crashed on a CommonJS dependency of @solana/web3.js requiring an
+// ES module (ERR_REQUIRE_ESM in rpc-websockets -> uuid).
 //   npm run build:vercel
 // On Vercel, set this as the build command; SOLANA_RPC_URL goes in the project's environment variables.
 
@@ -16,13 +19,13 @@ rmSync(out, { recursive: true, force: true });
 cpSync(`${root}web/public`, `${out}/static`, { recursive: true });
 
 // one function per route; files starting with _ are shared helpers, not routes
-const routes = readdirSync(`${root}api`).filter((f) => f.endsWith(".ts") && !f.startsWith("_"));
+const routes = readdirSync(`${root}web/api`).filter((f) => f.endsWith(".ts") && !f.startsWith("_"));
 for (const file of routes) {
   const name = file.replace(/\.ts$/, "");
   const dir = `${out}/functions/api/${name}.func`;
   mkdirSync(dir, { recursive: true });
   await build({
-    entryPoints: [`${root}api/${file}`],
+    entryPoints: [`${root}web/api/${file}`],
     outfile: `${dir}/index.mjs`,
     bundle: true,
     platform: "node",

@@ -4,7 +4,7 @@
 
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { PublicKey, TransactionMessage, VersionedTransaction } from "@solana/web3.js";
-import { DECIMALS, decodeQuote, quoteIx } from "../lend/src/client.ts";
+import { DECIMALS, decodeQuote, quoteIx } from "../../lend/src/client.ts";
 import { SIM_PAYER, decodeFeed, devnet, feedPda, findFeed, query, rpc, safeError, send } from "./_lib.ts";
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
