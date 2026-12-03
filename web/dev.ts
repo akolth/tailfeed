@@ -62,5 +62,17 @@ const TOGGLE = `<script>(() => {
     bar.innerHTML = S.map((s) => '<button data-s="' + s + '" style="border:0;border-radius:999px;padding:6px 10px;cursor:pointer;white-space:nowrap;color:#111;background:' + (s === cur ? "#fff" : "transparent") + '">' + L[s] + '</button>').join("");
     bar.onclick = (e) => { const s = e.target.dataset?.s; if (!s) return; const u = new URL(location.href); s === "demo" ? u.searchParams.delete("data") : u.searchParams.set("data", s); location.href = u.toString(); };
     document.body.appendChild(bar);
+    // Make test data impossible to mistake for live data: a band at the top of the sticky header,
+    // and a prefix on the tab title.
+    if (cur !== "demo") {
+      document.title = "TEST · " + document.title;
+      const band = document.createElement("div");
+      band.setAttribute("role", "status");
+      band.setAttribute("style", "background:#fde68a;color:#422006;font:500 13px -apple-system,system-ui,sans-serif;padding:8px max(16px,env(safe-area-inset-left,0px));display:flex;gap:12px;flex-wrap:wrap;align-items:baseline;justify-content:center;text-align:center");
+      band.innerHTML = "<span><b>Test data: " + L[cur] + ".</b> Nothing on this page is live.</span>" +
+        '<button type="button" style="font:600 13px -apple-system,system-ui,sans-serif;color:#422006;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer">Back to live data</button>';
+      band.querySelector("button").onclick = () => { const u = new URL(location.href); u.searchParams.delete("data"); location.href = u.toString(); };
+      (document.querySelector(".masthead") ?? document.body).prepend(band);
+    }
   });
 })();</script>`;
