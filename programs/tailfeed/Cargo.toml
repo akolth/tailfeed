@@ -1,0 +1,26 @@
+[package]
+name = "tailfeed"
+version = "0.1.0"
+description = "A price oracle for Solana's long tail: collateral price and exit depth, from Coingecko API data"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "tailfeed"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build"]
+anchor-debug = []
+custom-heap = []
+custom-panic = []
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }
+
+[dependencies]
+anchor-lang = "1.2.2"

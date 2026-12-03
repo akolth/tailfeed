@@ -1,0 +1,25 @@
+{
+  "name": "tailfeed",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A price oracle for Solana's long tail, powered by Coingecko API",
+  "scripts": {
+    "feed": "node --env-file-if-exists=.env aggregator/src/aggregate.ts",
+    "test": "node --test aggregator/test/",
+    "survey": "node --env-file=.env aggregator/src/survey.ts",
+    "hunt": "node --env-file=.env aggregator/src/hunt.ts",
+    "setup": "node --env-file-if-exists=.env publisher/src/setup.ts",
+    "status": "node --env-file-if-exists=.env publisher/src/status.ts",
+    "publish": "node --env-file-if-exists=.env publisher/src/publish.ts",
+    "lend:setup": "node --env-file-if-exists=.env lend/src/setup.ts",
+    "lend:demo": "node --env-file-if-exists=.env lend/src/demo.ts"
+  },
+  "engines": {
+    "node": ">=23"
+  },
+  "dependencies": {
+    "@solana/spl-token": "^0.4.13",
+    "@solana/web3.js": "^1.98.4"
+  }
+}

@@ -1,0 +1,1121 @@
+[
+  {
+    "mint": "ACb7gZZvc73phDQfaLxUffHcdBymyiJsGCqioFQrpump",
+    "priceUsd": 0.0002293129502,
+    "confidenceUsd": 0,
+    "liquidityUsd": 33729.5979,
+    "exitDepthUsd": 438.11968496843883,
+    "exitDepthDropPct": 5,
+    "poolsUsed": 1,
+    "poolsRejected": [
+      {
+        "pool": "mUiSjiPgZ2gPoYDDEj3HWg7yw1aFFQiCRpc9GkSMAKJ",
+        "name": "Chadmas / SOL",
+        "reason": "liquidity $56 below floor"
+      },
+      {
+        "pool": "49wWeYZ9eZbiidBSZva2yakxyrxJr5bzaf6n4WRSr4zB",
+        "name": "Chadmas / SOL",
+        "reason": "liquidity $0 below floor"
+      }
+    ],
+    "naiveTopVolumePriceUsd": 0.0002293129502,
+    "poolSpreadPct": 0,
+    "computedAt": "2026-12-01T18:50:20.132Z",
+    "source": "Coingecko API",
+    "name": "Chadmas",
+    "from": "top pools",
+    "naiveGapPct": 0
+  },
+  {
+    "name": "GTA 6 Coin",
+    "from": "top pools p3",
+    "mint": "2dyCvsMCNibSNvtaXs2Afd83AgQrmXcgqEgS4KcA6yUp",
+    "error": "No pools above $5000 liquidity for 2dyCvsMCNibSNvtaXs2Afd83AgQrmXcgqEgS4KcA6yUp"
+  },
+  {
+    "mint": "daKZvBEvEvtnX5nhHjoNiuSTWQu5EFWBEJDPkZnm7or",
+    "priceUsd": 0.0004202298487,
+    "confidenceUsd": 5.804091247435841e-7,
+    "liquidityUsd": 76689.9678,
+    "exitDepthUsd": 996.1394924537692,
+    "exitDepthDropPct": 5,
+    "poolsUsed": 2,
+    "poolsRejected": [
+      {
+        "pool": "E69ekbiwbbfX27cPe6uMRbMTaBU7Sd4nvAQxWcMhggF4",
+        "name": "INFINITE / SOL",
+        "reason": "liquidity $128 below floor"
+      },
+      {
+        "pool": "9sHFJwPgQP31kcexCFwdjZvCxUBYYGfznitzNr1ATGaR",
+        "name": "INFINITY / INFINITE",
+        "reason": "liquidity $2038 below floor"
+      },
+      {
+        "pool": "G65nPNVCFu76tJV9cSZ7yXTaKWrmbxSMDyncURR1QnRD",
+        "name": "Looper / INFINITE",
+        "reason": "liquidity $2021 below floor"
+      },
+      {
+        "pool": "A1PcGprtkXYRuhsQgiHAUCxDMWaP77VqfWgJhH1o1QAH",
+        "name": "INFINITY / INFINITE",
+        "reason": "liquidity $2013 below floor"
+      },
+      {
+        "pool": "GJmhN3TAnTFUEcAfqNhoigPpFDYHB4wiE1uwstjj1tZ6",
+        "name": "N.E.K.O / INFINITE",
+        "reason": "liquidity $1474 below floor"
+      },
+      {
+        "pool": "FBLVenKqfr2hpP1S8R5WVfkPCnTFwCYziq9mu2h52oxn",
+        "name": "PIRATE / INFINITE",
+        "reason": "liquidity $2145 below floor"
+      },
+      {
+        "pool": "5zJofaQ4AHDQB2bU6otWXEzKQt78SrrPBBWRJBdrHAUb",
+        "name": "Buck / INFINITE",
+        "reason": "liquidity $2872 below floor"
+      },
+      {
+        "pool": "GuqzuH5M1xdBbPAe7HAyfVMmW6qrwjQYhdZq2ARhz323",
+        "name": "VBUCKS / INFINITE",
+        "reason": "liquidity $1263 below floor"
+      },
+      {
+        "pool": "4GTtotCeU8U6V8DWg8uWLYdRsZNLZD1TPXpBxEmG9p2p",
+        "name": "Looper / INFINITE",
+        "reason": "liquidity $2214 below floor"
+      },
+      {
+        "pool": "ADLZ9PdGuGxeAq1H3PQyJaS3HwdRP5ywgrFfJLC8Vxy7",
+        "name": "IBUCKS / INFINITE",
+        "reason": "liquidity $1947 below floor"
+      },
+      {
+        "pool": "GeoJoi9NBz7dvFghdj5eUM6cRsZYT2XYbjUKu8Zb1f8",
+        "name": "Infinite / INFINITE",
+        "reason": "liquidity $1939 below floor"
+      },
+      {
+        "pool": "5ah3omkDi8Gmu6g54B3L4S4D5goLQapJmJEmtLJx9GJc",
+        "name": "INFINITY / INFINITE",
+        "reason": "liquidity $1530 below floor"
+      },
+      {
+        "pool": "681oBBqPoWzthik4GZHVNWc1WBoi5CwLzBQCmnmTZcyw",
+        "name": "Infinity / INFINITE",
+        "reason": "liquidity $1463 below floor"
+      },
+      {
+        "pool": "8EcUCjCUeoHfG9edb6z4dMWxe6DBDBL3K7WetwusiZwg",
+        "name": "CPTNX / INFINITE",
+        "reason": "liquidity $2179 below floor"
+      },
+      {
+        "pool": "71E784xVxuGUMuouyBbVHadce5gYGZ6q9WcNhs1UmrdP",
+        "name": "ROCKY / INFINITE",
+        "reason": "liquidity $1625 below floor"
+      },
+      {
+        "pool": "7uPfw48fbf3aLKR48NJ5GaXrmB9hf2dn99QbymRa7jEJ",
+        "name": "INFINITE / SOL",
+        "reason": "9.2% off median (band 2.0%)"
+      },
+      {
+        "pool": "8t37bCzsbHoqmeX55qVqi3EB8GAmr8XycqHwynTxr3yM",
+        "name": "FaJ1hrec5gZvChLKDN9QeisHzu9XJ5Gv3C92uTsPpump / INFINITE",
+        "reason": "5.8% off median (band 2.0%)"
+      },
+      {
+        "pool": "GzvZc5SndmVShAXHN19ft1qMtMVT1yLyyfuEs581HuK",
+        "name": "DRAKE / INFINITE",
+        "reason": "26.1% off median (band 2.0%)"
+      }
+    ],
+    "naiveTopVolumePriceUsd": 0.0004202298487,
+    "poolSpreadPct": 0.29797449882447147,
+    "computedAt": "2026-12-01T18:50:21.787Z",
+    "source": "Coingecko API",
+    "name": "INFINITE",
+    "from": "trending",
+    "naiveGapPct": 0
+  },
+  {
+    "mint": "8J69rbLTzWWgUJziFY8jeu5tDwEPBwUz4pKBMr5rpump",
+    "priceUsd": 0.001142530669,
+    "confidenceUsd": 0.000004072111322474694,
+    "liquidityUsd": 261722.56610000003,
+    "exitDepthUsd": 3399.5604853879213,
+    "exitDepthDropPct": 5,
+    "poolsUsed": 3,
+    "poolsRejected": [
+      {
+        "pool": "5M4wNeqEkmgLya94v3ogjtXfkJrQ2DhjovdvVtzcpfYa",
+        "name": "FEELINA / WOJAK",
+        "reason": "liquidity $3150 below floor"
+      },
+      {
+        "pool": "BjFqQ6XjGbCyHCrrtLyfByiketH3pEd6jgJLGFMPoSng",
+        "name": "TRADWIFE / WOJAK",
+        "reason": "liquidity $2228 below floor"
+      },
+      {
+        "pool": "FYx3Rv8aNgpQyCcLXcWYgyUAiMjYEYoqJzm1dFRTTvgc",
+        "name": "NPC / WOJAK",
+        "reason": "liquidity $2642 below floor"
+      },
+      {
+        "pool": "AkWHxNF7KF7CRShiu858VHw5SCLYP1hi4TFduqbF27cm",
+        "name": "WOJAK / USDC",
+        "reason": "liquidity $545 below floor"
+      },
+      {
+        "pool": "HmeY6B4B2pXnpUMAVQn9BarQuG3NSrLz8DoTrQNrXr4P",
+        "name": "FATGF / WOJAK",
+        "reason": "liquidity $2477 below floor"
+      },
+      {
+        "pool": "63ChtT5vH7YBnryKQJLUfRgY4ju7McntSq2v5UuHkuZH",
+        "name": "WOJAK / SOL",
+        "reason": "liquidity $880 below floor"
+      },
+      {
+        "pool": "CzFZiUmbQPiwP6v2kHkfe2yTBPdeYa1fkVnizZHb4cew",
+        "name": "UNC / WOJAK",
+        "reason": "liquidity $2032 below floor"
+      },
+      {
+        "pool": "DvJAyGNU7TPK3AFg1QRemBKpA3zMJzGmdo3C7GzWUHmX",
+        "name": "SOYJAK / WOJAK",
+        "reason": "liquidity $2151 below floor"
+      },
+      {
+        "pool": "AnuVpJ5ukwsYvWz3WDSFh654ZANUZLHWoCZB1WaZFazQ",
+        "name": "pepe / WOJAK",
+        "reason": "liquidity $1885 below floor"
+      },
+      {
+        "pool": "GeePNFAR13W4nm5cMfeDCHZKx3xoMoSaJAAM9koGsRMr",
+        "name": "WOJAK / USDC",
+        "reason": "liquidity $404 below floor"
+      },
+      {
+        "pool": "muBX9dtvweiZWDcJU34qxawHsk5hAW8AyL21TApiHsd",
+        "name": "WOJAKD / WOJAK",
+        "reason": "liquidity $1951 below floor"
+      },
+      {
+        "pool": "Fq9hoxFBL2oa6WkhqRqgjtWdZ5PcnF7xcBYj46jkQZgD",
+        "name": "Grug / WOJAK",
+        "reason": "liquidity $2614 below floor"
+      },
+      {
+        "pool": "AkkDEqMX1DinCo3eDvr5hTkdsLSH3vy9joPT8KwPsjkK",
+        "name": "Circuit / WOJAK",
+        "reason": "liquidity $296 below floor"
+      },
+      {
+        "pool": "HVa7YZ1iY1wYfpySEjacCT6uaZ9Z738kh4BosXDsFCtc",
+        "name": "WOJAK / SOL",
+        "reason": "liquidity $55 below floor"
+      },
+      {
+        "pool": "5wpSZwUmdXy5kB96n7U24iFzvbSNEvFd4BvERhhqYjQY",
+        "name": "ASTY / WOJAK",
+        "reason": "liquidity $110 below floor"
+      },
+      {
+        "pool": "6HjsodgFPJ3YkDtQEwpJbeFDt1ffEqPnYwrQqN1Jadft",
+        "name": "MOBAMBO / WOJAK",
+        "reason": "liquidity $77 below floor"
+      },
+      {
+        "pool": "Ea5ZsRytNG9ekWTCompdmk4rzMk32CSuuu5HKs1Zyrzv",
+        "name": "WOJAK / VCF",
+        "reason": "liquidity $117 below floor"
+      }
+    ],
+    "naiveTopVolumePriceUsd": 0.001142530669,
+    "poolSpreadPct": 1.0353010700398624,
+    "computedAt": "2026-12-01T18:50:22.617Z",
+    "source": "Coingecko API",
+    "name": "WOJAK",
+    "from": "trending p2",
+    "naiveGapPct": 0
+  },
+  {
+    "name": "GNB",
+    "from": "new pools",
+    "mint": "BznHRRmmEiZzKe3NFzTQEApBxAChY24jh8SsLnPmpump",
+    "error": "No pools above $5000 liquidity for BznHRRmmEiZzKe3NFzTQEApBxAChY24jh8SsLnPmpump"
+  },
+  {
+    "name": "PEGE",
+    "from": "top pools",
+    "mint": "3SGauSDD9jduJyAnsCHk4x3ssE1DXRn8vFePCmhSpump",
+    "error": "No pools above $5000 liquidity for 3SGauSDD9jduJyAnsCHk4x3ssE1DXRn8vFePCmhSpump"
+  },
+  {
+    "name": "NVIDIA",
+    "from": "top pools p3",
+    "mint": "FBisTdQ31hdzTXJ5urJWMY41UrNMLdHhnNRrMYyRpump",
+    "error": "No pools above $5000 liquidity for FBisTdQ31hdzTXJ5urJWMY41UrNMLdHhnNRrMYyRpump"
+  },
+  {
+    "mint": "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN",
+    "priceUsd": 0.9003298445,
+    "confidenceUsd": 0.0012563893861997336,
+    "liquidityUsd": 5380144.9003,
+    "exitDepthUsd": 69883.6492445701,
+    "exitDepthDropPct": 5,
+    "poolsUsed": 9,
+    "poolsRejected": [
+      {
+        "pool": "63QVawsnLdiXzA5AYikX7LdjKYSssaaDYGRHrw9RnUuk",
+        "name": "RUGNALD / TRUMP",
+        "reason": "liquidity $2465 below floor"
+      },
+      {
+        "pool": "84A8a6pqAttThJzgegwXNL5GvN3DtCKc9UxRTDAeqhWL",
+        "name": "BARRON / TRUMP",
+        "reason": "liquidity $2849 below floor"
+      },
+      {
+        "pool": "94Cj5KbDkJfCpvPoBVc9VeUcuMVu21KxVMytyCrP56Dz",
+        "name": "TI / TRUMP",
+        "reason": "liquidity $2394 below floor"
+      },
+      {
+        "pool": "73apgFVLR8js56Dsi4qEtE4kQzJkcZ9ahD8NeR1borP1",
+        "name": "AIR / TRUMP",
+        "reason": "liquidity $2406 below floor"
+      },
+      {
+        "pool": "9rDrA9VkNLEmVB2DNkjKee9sBt2GKn2kDENUqm1bJfw7",
+        "name": "USD2 / TRUMP",
+        "reason": "liquidity $2807 below floor"
+      },
+      {
+        "pool": "A6kX5UeUfzFa7KudDJuAux12oPyW2d8rCphjHy8XQc8Y",
+        "name": "BABYTRUMP / TRUMP",
+        "reason": "liquidity $2840 below floor"
+      },
+      {
+        "pool": "FvkSwpUcL8orFbfFmriRJLAPkjGb6wbej1cy1xGc2inb",
+        "name": "TI / TRUMP",
+        "reason": "liquidity $1954 below floor"
+      },
+      {
+        "pool": "AZDugtbTTnNMSSG2Wxi8oHz72inZr3KpNbY6ZFq7MMNL",
+        "name": "Air / TRUMP",
+        "reason": "liquidity $2931 below floor"
+      },
+      {
+        "pool": "J7of6cWhzVU4XU1FhTcA757KmQLB45A2yekJxupD3ibn",
+        "name": "RUGNALD / TRUMP",
+        "reason": "liquidity $2593 below floor"
+      },
+      {
+        "pool": "E65T2xYrUHSGJfX7Z1w1n4XFDxZCoZzL4JiHH2JsmPWG",
+        "name": "RUGNALD / TRUMP",
+        "reason": "liquidity $2579 below floor"
+      },
+      {
+        "pool": "9d9mb8kooFfaD3SctgZtkxQypkshx6ezhbKio89ixyy2",
+        "name": "TRUMP / USDC",
+        "reason": "10.8% off median (band 2.0%)"
+      }
+    ],
+    "naiveTopVolumePriceUsd": 0.9003298445,
+    "poolSpreadPct": 2.00682617265433,
+    "computedAt": "2026-12-01T18:50:26.123Z",
+    "source": "Coingecko API",
+    "name": "TRUMP",
+    "from": "trending",
+    "naiveGapPct": 0
+  },
+  {
+    "mint": "Hg5Ja55T5wESq4vyFoiVCMeHXtGyVA69X2UHq8hgpump",
+    "priceUsd": 0.005425988513,
+    "confidenceUsd": 0.000021834980051594236,
+    "liquidityUsd": 539526.7619,
+    "exitDepthUsd": 7008.00809000068,
+    "exitDepthDropPct": 5,
+    "poolsUsed": 4,
+    "poolsRejected": [
+      {
+        "pool": "UkFwWCySujXctJQ6a6WYk26RFL2EB11ZFcCNjYAn6Le",
+        "name": "hazard / baton",
+        "reason": "liquidity $2487 below floor"
+      },
+      {
+        "pool": "Gm8CBhkkPyquKDoiuVx4wrn7NAic5VfwAotRuPrRzGXa",
+        "name": "Onwards / baton",
+        "reason": "liquidity $4732 below floor"
+      },
+      {
+        "pool": "7ErU5q8ersbRQKxNeoSLy7g4GGnu2UjYmvwygkRouUdn",
+        "name": "baton / USDC",
+        "reason": "liquidity $2295 below floor"
+      },
+      {
+        "pool": "5vSdWo6agWwjeZEeyJoXtpb5NCmkaXGhsUMahvKEBDVv",
+        "name": "BTC2 / baton",
+        "reason": "liquidity $1282 below floor"
+      },
+      {
+        "pool": "233vxvWVPYw6PvSmbiWZ9oTdPjjGcrtmffsB758roap7",
+        "name": "ButtOn / baton",
+        "reason": "liquidity $3971 below floor"
+      },
+      {
+        "pool": "6CPVfTqzY6QvMpyAjXom4NXv7EbYV7LtsGvbRnjEuvaY",
+        "name": "baton / SOL",
+        "reason": "liquidity $37 below floor"
+      },
+      {
+        "pool": "Cv8BrzGw3D9z1M235UwVb1SvgBhHnB2xnoEXVB3znYGk",
+        "name": "Circuit / baton",
+        "reason": "liquidity $48 below floor"
+      },
+      {
+        "pool": "4pGtyJ9tpMbwpocp87gx9mtFJVMPMCR662XPSBwKR7vM",
+        "name": "baton / SOL",
+        "reason": "liquidity $60 below floor"
+      },
+      {
+        "pool": "HTLSGkwD8kyv8mupj1YYWwLYjQUccwEsjrs1VXGmYanm",
+        "name": "CSR / baton",
+        "reason": "liquidity $13 below floor"
+      },
+      {
+        "pool": "BvDRpXYp7byytcN43MiSoADrKcK59XRtRFeFbiDBrS8B",
+        "name": "CSR / baton",
+        "reason": "liquidity $12 below floor"
+      },
+      {
+        "pool": "4GJQp4Ve4hgBETgh2XztxezKD5xwN86zK6RkJr8Gbxfj",
+        "name": "baton / SOL",
+        "reason": "liquidity $2 below floor"
+      },
+      {
+        "pool": "7ezEeBm7W1gyhvw5qLWAYiop99a4H6KeUXn2hzAJPxUy",
+        "name": "VICI6 / baton",
+        "reason": "liquidity $2 below floor"
+      },
+      {
+        "pool": "6m9xuF92rqh3i2sMMPuXZNwG4EDZPpawJF83VP5FCQgK",
+        "name": "bracat / baton",
+        "reason": "5.9% off median (band 2.0%)"
+      },
+      {
+        "pool": "4eDx4Gt3VKxE6SJw3AKmD91gswMxN6ZusALEegYBaxgD",
+        "name": "Cop / baton",
+        "reason": "5.9% off median (band 2.0%)"
+      },
+      {
+        "pool": "3xtKEsrSjJ58mp1aLr3rLdkycXawy5q98aSr5NqZq9m8",
+        "name": "babybaton / baton",
+        "reason": "5.1% off median (band 2.0%)"
+      },
+      {
+        "pool": "7qun7zaEr4VMRKJLANTyLAzNn7D69qarAHFZjXYVf8Di",
+        "name": "pill / baton",
+        "reason": "41.6% off median (band 2.0%)"
+      }
+    ],
+    "naiveTopVolumePriceUsd": 0.005425988513,
+    "poolSpreadPct": 0.8120197986862143,
+    "computedAt": "2026-12-01T18:50:26.818Z",
+    "source": "Coingecko API",
+    "name": "baton",
+    "from": "trending p2",
+    "naiveGapPct": 0
+  },
+  {
+    "name": "ELON",
+    "from": "new pools",
+    "mint": "DU7yNvaHYB8QY7R4fC4LwbkQ4kDQoGdsiAQB1LpVMJgY",
+    "error": "No pools above $5000 liquidity for DU7yNvaHYB8QY7R4fC4LwbkQ4kDQoGdsiAQB1LpVMJgY"
+  },
+  {
+    "mint": "569Mcff7sfW4C1JryZN67YUYjNfE6zMhX1Sx4co8pump",
+    "priceUsd": 0.0007779772751,
+    "confidenceUsd": 0,
+    "liquidityUsd": 72287.9742,
+    "exitDepthUsd": 938.9612226450714,
+    "exitDepthDropPct": 5,
+    "poolsUsed": 1,
+    "poolsRejected": [
+      {
+        "pool": "5WksGJZCyxgHtZPjh6rnh1aEidL1p5YdTvpPv8aUpMEH",
+        "name": "GROKTIMUS / USDC",
+        "reason": "liquidity $19 below floor"
+      },
+      {
+        "pool": "GLn59oGGtPEz8BmVZsVuixQyMpVidoWt5xjPcqTKmb96",
+        "name": "GROKTIMUS / USDC",
+        "reason": "liquidity $20 below floor"
+      },
+      {
+        "pool": "E6w7qXxC2zKxot8rU84TPQ79QHfyG1ShUEZ7q53xKEhj",
+        "name": "GROKTIMUS / SOL",
+        "reason": "liquidity $1 below floor"
+      },
+      {
+        "pool": "CausxYnqcEWGbprC2DKrnw1yoePPQq7oHDGRrGk7ZSkP",
+        "name": "GROKTIMUS / SOL",
+        "reason": "liquidity $0 below floor"
+      },
+      {
+        "pool": "2vMbS9rE6Qh5ss4oU2XWwiaHkQRTj3jYrncsBFyxR191",
+        "name": "GROKTIMUS / SOL",
+        "reason": "liquidity $0 below floor"
+      }
+    ],
+    "naiveTopVolumePriceUsd": 0.0007779772751,
+    "poolSpreadPct": 0,
+    "computedAt": "2026-12-01T18:50:28.427Z",
+    "source": "Coingecko API",
+    "name": "GROKTIMUS",
+    "from": "top pools",
+    "naiveGapPct": 0
+  },
+  {
+    "mint": "82B14d4Wt3UpA7nFf5weMcUCNHkwDFt1Dhz1SZS95mYp",
+    "priceUsd": 0.0004381898022,
+    "confidenceUsd": 0,
+    "liquidityUsd": 211922.5686,
+    "exitDepthUsd": 2752.699550940522,
+    "exitDepthDropPct": 5,
+    "poolsUsed": 1,
+    "poolsRejected": [],
+    "naiveTopVolumePriceUsd": 0.0004381898022,
+    "poolSpreadPct": 0,
+    "computedAt": "2026-12-01T18:50:29.322Z",
+    "source": "Coingecko API",
+    "name": "XTEN",
+    "from": "top pools p3",
+    "naiveGapPct": 0
+  },
+  {
+    "mint": "Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk",
+    "priceUsd": 0.09649607149,
+    "confidenceUsd": 0.0002800563931115951,
+    "liquidityUsd": 3633724.5535999998,
+    "exitDepthUsd": 47199.0879169453,
+    "exitDepthDropPct": 5,
+    "poolsUsed": 9,
+    "poolsRejected": [
+      {
+        "pool": "9FuXu1TfN6y1XPMbsH31bwBiMsJsQELma4MKG3134X1b",
+        "name": "USELESS / USEFUL",
+        "reason": "liquidity $4413 below floor"
+      },
+      {
+        "pool": "GGLepEpadoRvr9yYzjxZHbEPpuRAAcDEBPRndBnFA9T9",
+        "name": "SI / USELESS",
+        "reason": "liquidity $2676 below floor"
+      },
+      {
+        "pool": "6QQMtvj4k4Pr1mbFuM4u3cqn8ge4Giuq5KuzVNJm84kD",
+        "name": "USELESS / SOL",
+        "reason": "liquidity $4012 below floor"
+      },
+      {
+        "pool": "H8CfJKrR6nRbrw7UTRwKV7wBdJb6xUFdhiQd78D2DKuF",
+        "name": "UI / USELESS",
+        "reason": "liquidity $2094 below floor"
+      },
+      {
+        "pool": "CYtD4YdcexX2g95pUjs5WHRVR6EXjFgUBDAYNWyxe7dj",
+        "name": "USELESS / USDC",
+        "reason": "liquidity $4731 below floor"
+      },
+      {
+        "pool": "3VjCz96Yxks12QJPsN7JcjUL3DsAW2eJPVyK2F8MJGha",
+        "name": "Uni / USELESS",
+        "reason": "liquidity $2113 below floor"
+      },
+      {
+        "pool": "qUkHws49BjRWNXWPanUSjHbeQRYinoVGCtDtMqZZMBD",
+        "name": "UI / USELESS",
+        "reason": "liquidity $2058 below floor"
+      },
+      {
+        "pool": "4z7V5PWwwGbC3mP4bHKKbY66LFF9K2LbmjfC5Cw96VQ9",
+        "name": "USELESS / STUPID",
+        "reason": "liquidity $2894 below floor"
+      },
+      {
+        "pool": "9MTynF3e5qyMiekq7Bhc3K1Yb2nAFdmgLGypdmJBi8kj",
+        "name": "UNIPCS / USELESS",
+        "reason": "liquidity $2345 below floor"
+      },
+      {
+        "pool": "HqeamgqwcVUF5rpGFbnfT3ULTc2hD3VTfbXh99BFkDZJ",
+        "name": "UI / USELESS",
+        "reason": "liquidity $2058 below floor"
+      },
+      {
+        "pool": "5TxQPrFKsmHtN1rUPvwCyrBvFXAVWqY3Y2aFGgnDqNGR",
+        "name": "UI / USELESS",
+        "reason": "2.5% off median (band 2.0%)"
+      }
+    ],
+    "naiveTopVolumePriceUsd": 0.09649607149,
+    "poolSpreadPct": 2.14546110746634,
+    "computedAt": "2026-12-01T18:50:30.254Z",
+    "source": "Coingecko API",
+    "name": "USELESS",
+    "from": "trending",
+    "naiveGapPct": 0
+  },
+  {
+    "mint": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS",
+    "priceUsd": 877.1622509426,
+    "confidenceUsd": 1.929164509285502,
+    "liquidityUsd": 9092781.0693,
+    "exitDepthUsd": 118107.73402575015,
+    "exitDepthDropPct": 5,
+    "poolsUsed": 20,
+    "poolsRejected": [],
+    "naiveTopVolumePriceUsd": 877.0637711978,
+    "poolSpreadPct": 1.5052195976102745,
+    "computedAt": "2026-12-01T18:50:31.056Z",
+    "source": "Coingecko API",
+    "name": "ZEC",
+    "from": "trending p2",
+    "naiveGapPct": -0.011227084236042906
+  },
+  {
+    "name": "Tyson",
+    "from": "new pools",
+    "mint": "Gv1mGiEYqcLLPD67UiewFz9FvK7kPG9HJ7Ns4htVpump",
+    "error": "No pools above $5000 liquidity for Gv1mGiEYqcLLPD67UiewFz9FvK7kPG9HJ7Ns4htVpump"
+  },
+  {
+    "mint": "9FCtZNTw99wDGQ7yMqyL3nMW53c15c8xAxfphnAEpump",
+    "priceUsd": 0.001317355016,
+    "confidenceUsd": 0,
+    "liquidityUsd": 87540.9067,
+    "exitDepthUsd": 1137.084248053117,
+    "exitDepthDropPct": 5,
+    "poolsUsed": 1,
+    "poolsRejected": [
+      {
+        "pool": "5ho377YBmPAjDsDYsbB3z4bcS2LzLNsKjsg58oZ1mFHY",
+        "name": "SICLA / SOL",
+        "reason": "liquidity $0 below floor"
+      }
+    ],
+    "naiveTopVolumePriceUsd": 0.001317355016,
+    "poolSpreadPct": 0,
+    "computedAt": "2026-12-01T18:50:32.096Z",
+    "source": "Coingecko API",
+    "name": "SICLA",
+    "from": "top pools",
+    "naiveGapPct": 0
+  },
+  {
+    "mint": "FFGYqqDdULAQfjg1uUm1usfE8fJSLyKnVBpqZsPGpump",
+    "priceUsd": 0.00008827998156,
+    "confidenceUsd": 0,
+    "liquidityUsd": 22904.5602,
+    "exitDepthUsd": 297.5113646156049,
+    "exitDepthDropPct": 5,
+    "poolsUsed": 1,
+    "poolsRejected": [
+      {
+        "pool": "CYk4WANsmN2Jo4mmV5x9xV4TbudNH7DuJ2MDaezfVNjY",
+        "name": "geeg / SOL",
+        "reason": "liquidity $2500 below floor"
+      },
+      {
+        "pool": "6upYKLcpYSs3puGA7sYocwiSWPamwovdjh3QXUPtEdbv",
+        "name": "geeg / SOL",
+        "reason": "liquidity $438 below floor"
+      },
+      {
+        "pool": "BHgJNw9JUXuSicY6cBpkkZePELti3hye4mSpnbN34pvU",
+        "name": "deeg / geeg",
+        "reason": "liquidity $440 below floor"
+      },
+      {
+        "pool": "DNh5xhAX2U1z2d6gSr3S9RSzDjuweESmBs74rLnDagWB",
+        "name": "V-BUCKS / geeg",
+        "reason": "liquidity $1196 below floor"
+      },
+      {
+        "pool": "8G8AqbvpmyM9y7hFb6F2JYRcta93NV4s7muvBeauYfdb",
+        "name": "NEEGY / geeg",
+        "reason": "liquidity $1252 below floor"
+      },
+      {
+        "pool": "DPUwgkmmCfx5iUeBZuzrp7Gz2kpFsrjMYnCDtCcGnV9F",
+        "name": "geeg / SOL",
+        "reason": "liquidity $83 below floor"
+      },
+      {
+        "pool": "32Q1qJ17oC8eyh76pjB3mqr6eCMA2u86kEMYoAWxeyfu",
+        "name": "peely / geeg",
+        "reason": "liquidity $921 below floor"
+      },
+      {
+        "pool": "8pYtxuS5xz9MDYQPiT2eduQLj6fEusNuhJRtRzLpkvCT",
+        "name": "ceeg / geeg",
+        "reason": "liquidity $1382 below floor"
+      },
+      {
+        "pool": "9R2L2AvnxVmFoQ62d7ZcBDqAF3gaxP9LgADQK2iNuiPB",
+        "name": "geeg / SOL",
+        "reason": "liquidity $15 below floor"
+      },
+      {
+        "pool": "BKNrsg5Dk4sLnGyHpLJfyUxB4zEbBEp8VxnhmJ5j7AiW",
+        "name": "geeg / SOL",
+        "reason": "liquidity $19 below floor"
+      },
+      {
+        "pool": "F3WVcEvbWjLLpk1Xu2VDmeBTMjiuqLEEzL3zbagYVqoo",
+        "name": "GG1VAAmBn3LkAmhBg7eS613vbd4cPvqANqW2wZ5apump / geeg",
+        "reason": "liquidity $1156 below floor"
+      },
+      {
+        "pool": "D4dZvaFYN5L1DPdhNx2P3kNKcVTo7sqzaZ3RrsNt882d",
+        "name": "Geeg / geeg",
+        "reason": "liquidity $1133 below floor"
+      },
+      {
+        "pool": "4qau78RQyHXUxadG3ji7HvVKSUMBSczjKZ1aVczUAJJa",
+        "name": "geeg / SOL",
+        "reason": "68.0% off median (band 2.0%)"
+      }
+    ],
+    "naiveTopVolumePriceUsd": 0.00008827998156,
+    "poolSpreadPct": 0,
+    "computedAt": "2026-12-01T18:50:32.851Z",
+    "source": "Coingecko API",
+    "name": "geeg",
+    "from": "top pools p3",
+    "naiveGapPct": 0
+  },
+  {
+    "mint": "8i7J5P5uix5qEaaWFBaTZJFFrpCh3uNt2SHxiZFfpump",
+    "priceUsd": 0.00002375825274,
+    "confidenceUsd": 0,
+    "liquidityUsd": 11052.6367,
+    "exitDepthUsd": 143.5646438309484,
+    "exitDepthDropPct": 5,
+    "poolsUsed": 1,
+    "poolsRejected": [
+      {
+        "pool": "DVXKDRFGrQpibvt7aCVCRoNDez5gHf7GeFFtXjijUnZJ",
+        "name": "LMSM / SOL",
+        "reason": "liquidity $253 below floor"
+      },
+      {
+        "pool": "GBF8jG5bbZ82nHzzUPzancApznzn32NXEzi1zGJQZSYZ",
+        "name": "Maxxing / LMSM",
+        "reason": "liquidity $259 below floor"
+      },
+      {
+        "pool": "DB2ZVCKnKjctT3DrgEuhkxjym1kwSsnKJmkJSYPWxpur",
+        "name": "SLOP / LMSM",
+        "reason": "liquidity $144 below floor"
+      },
+      {
+        "pool": "CpK2CVszi6X2TP4a83mrqCkCFLx2yBPVQcg44fndUMnR",
+        "name": "MAXX / LMSM",
+        "reason": "liquidity $1018 below floor"
+      },
+      {
+        "pool": "Fb69RzrmtD1T4srfYuigm7Cd8PUSq6M85Go9aVS6R6K3",
+        "name": "MSML / LMSM",
+        "reason": "liquidity $1065 below floor"
+      },
+      {
+        "pool": "HeneYYFVh7eeUjcdoPpDG3NhbnB4SiQ7bVK3UwDQDPA5",
+        "name": "MOG / LMSM",
+        "reason": "liquidity $239 below floor"
+      },
+      {
+        "pool": "G8hfy8aH4KV3d9iaA83zw7R96aM4XzQexjsRQDMYuoLT",
+        "name": "SIRLMSM / LMSM",
+        "reason": "liquidity $1167 below floor"
+      },
+      {
+        "pool": "2w6nR595nfsG9oSBhyETX2pKCnz5yj87Nzb6nSDzxFSB",
+        "name": "ORANGIE / LMSM",
+        "reason": "liquidity $494 below floor"
+      },
+      {
+        "pool": "EHYoayJCoGKwfDTyCxYpLXE1utRGNTChWurV7GEARnkr",
+        "name": "KIMCHI / LMSM",
+        "reason": "liquidity $2267 below floor"
+      },
+      {
+        "pool": "Cp9NnGg2wSPfox7WNLqvcyweNfWcSGA4Axz8WPzptxNM",
+        "name": "MOG / LMSM",
+        "reason": "liquidity $1261 below floor"
+      },
+      {
+        "pool": "B3YL56NMTcDmf8mPtha2aoZanE1RsBwt3oCxxYyojX8a",
+        "name": "BopIt / LMSM",
+        "reason": "liquidity $1061 below floor"
+      },
+      {
+        "pool": "EmgyDohNia9Kze1q5LwkJxCVHZfUxiYf6BUdMztVAzGg",
+        "name": "MOG / LMSM",
+        "reason": "liquidity $1148 below floor"
+      },
+      {
+        "pool": "8CzRS1akvhVYPHs3cPvCgPPrqKHcgagPwQnVqGSfcZth",
+        "name": "LMSM / SOL",
+        "reason": "liquidity $78 below floor"
+      },
+      {
+        "pool": "2UeXoAfaLStJBaoV3rZA7jtpx58AqEYyAV4K5K763dj8",
+        "name": "LMSM / SOL",
+        "reason": "liquidity $13 below floor"
+      },
+      {
+        "pool": "B7UUZdzpPcLNiY8eCiLMT57NRYwizkxP4R4gsLWy7PqV",
+        "name": "Maxx / LMSM",
+        "reason": "liquidity $828 below floor"
+      },
+      {
+        "pool": "9Mqebk4Ai38mPBgSiNHjSTzenztriJBX9oC4fNajCE7i",
+        "name": "[invalid] / LMSM",
+        "reason": "liquidity $1123 below floor"
+      },
+      {
+        "pool": "6j4cwZ3JC2JpC2UtCkBLRVLMaYXK36HGrrUefEXmaYNs",
+        "name": "LMSM / LMSM",
+        "reason": "liquidity $1226 below floor"
+      },
+      {
+        "pool": "HNFDicBc5YAPDPQEzTwYA8nyvEbYekaTUeSZyvBVYh4k",
+        "name": "Cumvic / LMSM",
+        "reason": "liquidity $1110 below floor"
+      },
+      {
+        "pool": "36XLxviAXd4SCFhWZ4hpmc6yyTMrGMKTqz8MDDiKFHcd",
+        "name": "SLOP / LMSM",
+        "reason": "liquidity $1255 below floor"
+      }
+    ],
+    "naiveTopVolumePriceUsd": 0.00002375825274,
+    "poolSpreadPct": 0,
+    "computedAt": "2026-12-01T18:50:33.959Z",
+    "source": "Coingecko API",
+    "name": "LMSM",
+    "from": "trending",
+    "naiveGapPct": 0
+  },
+  {
+    "mint": "6dsryDSxzioGoqnPqqbJeqqF3dDk5DpzqsFnntujpump",
+    "priceUsd": 0.00001628017805,
+    "confidenceUsd": 0,
+    "liquidityUsd": 9365.8738,
+    "exitDepthUsd": 121.65498358076053,
+    "exitDepthDropPct": 5,
+    "poolsUsed": 1,
+    "poolsRejected": [
+      {
+        "pool": "HNi5xmken2AcD3DiaSkrC85aLH3rsYJRYbVNCF2kGrgq",
+        "name": "BART / KRUSTY",
+        "reason": "liquidity $406 below floor"
+      },
+      {
+        "pool": "288WYskQcGxbmoprorf8fsk71GJ2onPKamygUF92vJPk",
+        "name": "KRUSTY / SOL",
+        "reason": "liquidity $67 below floor"
+      },
+      {
+        "pool": "89i35jLqGM1SyWyqTcMF9i9B8AYgAKzYdmoAJq6jMKeJ",
+        "name": "BARN / KRUSTY",
+        "reason": "liquidity $107 below floor"
+      },
+      {
+        "pool": "8MvvDmyMHZTg7ZaZjX5WBQ2EwsP2oSXhqPQJBmBurkvn",
+        "name": "Frink / KRUSTY",
+        "reason": "liquidity $264 below floor"
+      },
+      {
+        "pool": "FHLjsVXUQeBRZsZeJV4fXpT7A9UbchtiU2muTSrQcTms",
+        "name": "KKC / KRUSTY",
+        "reason": "liquidity $1014 below floor"
+      },
+      {
+        "pool": "E8tsT7HaQUc1svDVAXdgpXevMAH17ddaUCYKCEt96z3B",
+        "name": "FRINKCOIN / KRUSTY",
+        "reason": "liquidity $1430 below floor"
+      },
+      {
+        "pool": "Ctm6brDYBdkRPUaFusSd78jkws6MN7BndkxEYncC27A1",
+        "name": "frinkcoin / KRUSTY",
+        "reason": "liquidity $1153 below floor"
+      },
+      {
+        "pool": "E5PRUN1TfHGpw4iAWcNXuc2xHsZcodu8bKicdFRPFGyK",
+        "name": "frinkcoin / KRUSTY",
+        "reason": "liquidity $1256 below floor"
+      },
+      {
+        "pool": "A8WYLKJAuRj9b5qBd6uFMTGeRdzurq9hSQtXHizYRhpQ",
+        "name": "BSTR / KRUSTY",
+        "reason": "liquidity $203 below floor"
+      },
+      {
+        "pool": "9JRnZtmjiw1z33FWUdKcGBq9dMSS73rXda48LhCHLMXX",
+        "name": "JC / KRUSTY",
+        "reason": "liquidity $733 below floor"
+      },
+      {
+        "pool": "cNpZ47NAAAomKCrFwrTjYyPvcd2JDpJZeNDg8q9gxVQ",
+        "name": "capytrade / KRUSTY",
+        "reason": "liquidity $1339 below floor"
+      },
+      {
+        "pool": "49PfgkCA4Wk1Ze3gf74fkN9C7edS4TfeNa1om1UWBhG8",
+        "name": "BARN / KRUSTY",
+        "reason": "liquidity $1523 below floor"
+      },
+      {
+        "pool": "BS5t578ZGNPWUPa67TVGXHzk6DcmbzZmohXiA18xdi4f",
+        "name": "frinkcoin / KRUSTY",
+        "reason": "liquidity $1079 below floor"
+      },
+      {
+        "pool": "BaPd3P5uX6s8aary7B1jb7Ut9a3HhbtEEq2aWGr2G34H",
+        "name": "BART / KRUSTY",
+        "reason": "liquidity $492 below floor"
+      },
+      {
+        "pool": "BNqSUDFgJEYipic777M2wk6vxomtghaaRj54EhsLZ42g",
+        "name": "KRUSTY / SOL",
+        "reason": "liquidity $31 below floor"
+      },
+      {
+        "pool": "6Je8mtiKjn5X7uHpx96WoVsvjZLSVMTTcKAzhDBrafcZ",
+        "name": "Prognosticoin / KRUSTY",
+        "reason": "liquidity $890 below floor"
+      },
+      {
+        "pool": "4ZJj3yVREDhWtT1na25VpjDJZhB38DE6caF5r7skbJ7M",
+        "name": "CUDDLEKITTENS / KRUSTY",
+        "reason": "liquidity $1217 below floor"
+      },
+      {
+        "pool": "3H25DEmshF8iYJ2U2umzrx2qf2BQ7sSc8HPz9UYdxERA",
+        "name": "Ralph-Bux / KRUSTY",
+        "reason": "liquidity $1366 below floor"
+      },
+      {
+        "pool": "7eaGdm6GLFAU9zntj6SxFsqXGWRSPPkNy6VTpJFS6puC",
+        "name": "Krusty / KRUSTY",
+        "reason": "liquidity $119 below floor"
+      }
+    ],
+    "naiveTopVolumePriceUsd": 0.00001628017805,
+    "poolSpreadPct": 0,
+    "computedAt": "2026-12-01T18:50:34.876Z",
+    "source": "Coingecko API",
+    "name": "KRUSTY",
+    "from": "trending p2",
+    "naiveGapPct": 0
+  },
+  {
+    "name": "SATINU",
+    "from": "new pools",
+    "mint": "AoUYkhWKVrn35BbY8v9iZ4cgXmwpXmTbgogz7zyfpump",
+    "error": "No pools above $5000 liquidity for AoUYkhWKVrn35BbY8v9iZ4cgXmwpXmTbgogz7zyfpump"
+  },
+  {
+    "mint": "6wypr7QfYzmN3aQ7JnCXLgBWCQZDJ2uGGHuw3Kq7pump",
+    "priceUsd": 0.0005057495524,
+    "confidenceUsd": 0,
+    "liquidityUsd": 57070.8482,
+    "exitDepthUsd": 741.3032941689944,
+    "exitDepthDropPct": 5,
+    "poolsUsed": 1,
+    "poolsRejected": [
+      {
+        "pool": "GjDRHSBDd2dLhdBErtsXk7dViMsn5LTsDSsbAuyb1rEB",
+        "name": "KarenBench / SOL",
+        "reason": "liquidity $200 below floor"
+      },
+      {
+        "pool": "6TAodAZrqphTwKs9qEHUbGpSf5bDZorDbW9MJSsZPBuC",
+        "name": "KarenBench / KarenBench",
+        "reason": "liquidity $1540 below floor"
+      },
+      {
+        "pool": "2QdQJL8NQJmoPNu223ntg5FxXz3maUN1yUsvucbmMYUg",
+        "name": "KarenBench / SOL",
+        "reason": "liquidity $24 below floor"
+      },
+      {
+        "pool": "9ckcNR1KN1ozZy6DRLAYmpXNYBEPmGLKnzfwkXHGUKag",
+        "name": "KarenBench / USDC",
+        "reason": "liquidity $0 below floor"
+      },
+      {
+        "pool": "HgqBvdmsoZfMEAwK2NQeK92p9QLLnf6qLgF8pu83BdpM",
+        "name": "KarenBench / SOL",
+        "reason": "liquidity $0 below floor"
+      },
+      {
+        "pool": "DGP5yXJFmoYzETX6dEyLpNJfe7122LXur8mCTHJwBwFe",
+        "name": "Circuit / KarenBench",
+        "reason": "liquidity $0 below floor"
+      }
+    ],
+    "naiveTopVolumePriceUsd": 0.0005057495524,
+    "poolSpreadPct": 0,
+    "computedAt": "2026-12-01T18:50:36.781Z",
+    "source": "Coingecko API",
+    "name": "KarenBench",
+    "from": "top pools",
+    "naiveGapPct": 0
+  },
+  {
+    "name": "INFINITE",
+    "from": "top pools p3",
+    "mint": "91P1bLfpAhLVtZF4kuwGgKM3qiUZNMCNkZpVPKMcpump",
+    "error": "No pools above $5000 liquidity for 91P1bLfpAhLVtZF4kuwGgKM3qiUZNMCNkZpVPKMcpump"
+  },
+  {
+    "mint": "DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP",
+    "priceUsd": 0.01492904131,
+    "confidenceUsd": 0.00007064897790313414,
+    "liquidityUsd": 558851.5594,
+    "exitDepthUsd": 7259.021286715333,
+    "exitDepthDropPct": 5,
+    "poolsUsed": 3,
+    "poolsRejected": [
+      {
+        "pool": "54hEvv8UTMYUbkobQHnRudq73nH6vucF748og9V6otSR",
+        "name": "SI / USDC",
+        "reason": "liquidity $4026 below floor"
+      },
+      {
+        "pool": "AKFcwZAGKL1JVkohy7wmi8M6TAvVJ4vf1Z17VgzSJvC1",
+        "name": "SI / SOL",
+        "reason": "liquidity $581 below floor"
+      },
+      {
+        "pool": "DCFMq7pxouND2ZeCuQvz5WuQtaohXFTc9Xajp2fVyCBw",
+        "name": "SI / USDC",
+        "reason": "liquidity $2228 below floor"
+      },
+      {
+        "pool": "nujhdcndB2M5RZTrvbZDx52GWWfc2x168Zb1DDuTymV",
+        "name": "SC / SI",
+        "reason": "liquidity $2001 below floor"
+      },
+      {
+        "pool": "GrNBan7rCpqA6s4ptdi1o7az8fd3uacaGJMAUme8jXRU",
+        "name": "SI / SOL",
+        "reason": "liquidity $4618 below floor"
+      },
+      {
+        "pool": "CQYYfnRziiLdYnHM2x4odFDQRNVserU4AiB3gHZbKsoR",
+        "name": "PUSS / SI",
+        "reason": "liquidity $3411 below floor"
+      },
+      {
+        "pool": "FCxqF6T5Duffu3wCSh3kaZ8JBWzUWN8UbQJrb6wv1E7n",
+        "name": "BABYSI / SI",
+        "reason": "liquidity $2769 below floor"
+      },
+      {
+        "pool": "EGsGQN6dMCLd13Hpcj8pDCQH7a4NBPn3Mc4FuPbBnRMo",
+        "name": "supercycle / SI",
+        "reason": "liquidity $2799 below floor"
+      },
+      {
+        "pool": "6TeFQ7XLd61iZryxFsae9mV4RJYKRL4oyjkBjvzjkPsk",
+        "name": "SI / USDC",
+        "reason": "liquidity $394 below floor"
+      },
+      {
+        "pool": "6yKySLgF92unCqhnQTTFbEcv1MQzAGsH6ywdumTCv5tz",
+        "name": "SI / SOL",
+        "reason": "liquidity $229 below floor"
+      },
+      {
+        "pool": "7ksvfxsMH1RoxMn7K3XzgjbVQp5CZMhtua6KM4NwWgRd",
+        "name": "SI / USDC",
+        "reason": "liquidity $315 below floor"
+      },
+      {
+        "pool": "AvwtrbMzrJ8m63MAKPoopGuQK3AhzmESgQg3LN4rAfam",
+        "name": "IS / SI",
+        "reason": "liquidity $1964 below floor"
+      },
+      {
+        "pool": "BFK55XZY76DxX9xenZh7ShL3JuJmanLHqMBuaVXMuWK4",
+        "name": ".si / SI",
+        "reason": "liquidity $3052 below floor"
+      },
+      {
+        "pool": "AG1EhPjsBrkxQWkViuLXF6pQnHwfr9f9sdNneeoykcEJ",
+        "name": "SI / SOL",
+        "reason": "2.6% off median (band 2.0%)"
+      },
+      {
+        "pool": "AQeDM5qkQnr3Eq17k8ntLzSGLBjuooN45gufviUkWFmX",
+        "name": "SI / USDC",
+        "reason": "2.3% off median (band 2.0%)"
+      },
+      {
+        "pool": "GFoqbauawKqFgMDu6xHbeqDLFPq46ped4LuY8p6GbpY5",
+        "name": "SP / SI",
+        "reason": "2.6% off median (band 2.0%)"
+      },
+      {
+        "pool": "AZuZuTjHimKR4ouHwrZr4Aeq7acALBmopkvpCxyBJNRc",
+        "name": "si.gov / SI",
+        "reason": "3.0% off median (band 2.0%)"
+      }
+    ],
+    "naiveTopVolumePriceUsd": 0.01492904131,
+    "poolSpreadPct": 2.304491448018342,
+    "computedAt": "2026-12-01T18:50:38.101Z",
+    "source": "Coingecko API",
+    "name": "SI",
+    "from": "trending",
+    "naiveGapPct": 0
+  },
+  {
+    "mint": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+    "priceUsd": 0.08621970956,
+    "confidenceUsd": 0.00010171111623631421,
+    "liquidityUsd": 5968829.275900002,
+    "exitDepthUsd": 77530.1742327531,
+    "exitDepthDropPct": 5,
+    "poolsUsed": 18,
+    "poolsRejected": [
+      {
+        "pool": "6U4TBh3aJgiJ5EqCDEua4rP75HsqcfHapMKhhyuTqGuo",
+        "name": "Fartcoin / SOL",
+        "reason": "liquidity $3188 below floor"
+      },
+      {
+        "pool": "4tzcBaHpoH1wceywe7vzcYkgBesSi2WjygQr7oHSbCBt",
+        "name": "Fartcoin / SOL",
+        "reason": "liquidity $3926 below floor"
+      }
+    ],
+    "naiveTopVolumePriceUsd": 0.08621970956,
+    "poolSpreadPct": 1.088754374898504,
+    "computedAt": "2026-12-01T18:50:39.047Z",
+    "source": "Coingecko API",
+    "name": "Fartcoin",
+    "from": "trending p2",
+    "naiveGapPct": 0
+  }
+]

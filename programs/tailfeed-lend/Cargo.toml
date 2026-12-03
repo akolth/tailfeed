@@ -1,0 +1,28 @@
+[package]
+name = "tailfeed-lend"
+version = "0.1.0"
+description = "Demo lending market that values long-tail collateral with Tailfeed: collateral price, capped by exit depth"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "tailfeed_lend"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build", "tailfeed/idl-build"]
+anchor-debug = []
+custom-heap = []
+custom-panic = []
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }
+
+[dependencies]
+anchor-lang = { version = "1.2.2", features = ["init-if-needed"] }
+anchor-spl = "1.2.2"
+tailfeed = { path = "../tailfeed", features = ["cpi"] }

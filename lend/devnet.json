@@ -1,0 +1,35 @@
+{
+  "borrowMint": "38XjoJ7pxQ6qvFQxZUAR8U4E5TrC4Ze7XXXD3Qaa8nGH",
+  "markets": [
+    {
+      "symbol": "INFINITE",
+      "feedMint": "daKZvBEvEvtnX5nhHjoNiuSTWQu5EFWBEJDPkZnm7or",
+      "collateralMint": "7kBN6gpvjCmgPD7K16TAjStqcjvCfs76eLCDbx5MzuYA",
+      "market": "8bxdhw77xeooE1L3TaQ1xVmK5fwjutrDsbP7wXSdqvH8"
+    },
+    {
+      "symbol": "SI",
+      "feedMint": "DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP",
+      "collateralMint": "45FW5wuqPga2pLv7hUyecPaRpyptoFEDYvYhit5zX9rq",
+      "market": "F8Fe9FohRrdDpMi675JySmBEDn4JHr9UWLG9v6YZMDoy"
+    },
+    {
+      "symbol": "baton",
+      "feedMint": "Hg5Ja55T5wESq4vyFoiVCMeHXtGyVA69X2UHq8hgpump",
+      "collateralMint": "DrY1HTdhurC1E9kiCEHsWSiRoGHfYa6saPNPtwBUF9Yh",
+      "market": "FKNmdGnouVahEYrVXhxMMigPBheQgnYqyzsM5DL2rv3f"
+    },
+    {
+      "symbol": "WOJAK",
+      "feedMint": "8J69rbLTzWWgUJziFY8jeu5tDwEPBwUz4pKBMr5rpump",
+      "collateralMint": "DjSivdQ8Zk8CiaY51GSb58NUbBdeX8grUGZJCJvA6tW9",
+      "market": "BWDKE42R2SVoHEZLusFmm9bP8iP4PUmiWaYsnHN5JhBe"
+    },
+    {
+      "symbol": "Fartcoin",
+      "feedMint": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+      "collateralMint": "D5jt7MKkCzbqPbY4yD2bvWqMisjRxHUXYJHCAaZop1EA",
+      "market": "7bk15bQKCZZazbdsdbe52JvATqVN8GoUYKEZUQbH3a5S"
+    }
+  ]
+}
