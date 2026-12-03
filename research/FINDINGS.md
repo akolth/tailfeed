@@ -72,5 +72,19 @@ by the pool account's owner program). Decode check (`npm run depth -- <mint>`): 
 within 1.6% of Coingecko's for every DLMM, Whirlpool and Raydium CLMM pool. Per-pool measured/formula
 ranged 0.02x (liquidity parked away from the price) to 71x (tight 5 bps DLMM bins). Feed totals moved
 from 1.30% of liquidity everywhere to INFINITE 1.30%, WOJAK 1.55%, SI 1.58%, Fartcoin 1.84%, baton 2.15%.
-Open issue (pre-existing): pool count per round swings when Coingecko prices briefly diverge >2%,
-so exit depth can jump between rounds.
+
+## Exit depth jumping between rounds (fixed 3 Dec)
+
+Over 180 rounds SI's pool count swung between 1 and 8 and exit depth with it: 37 jumps of more than
+25%, a median of $7.2k with 2 pools against $15.8k with 7. The cause was the price outlier band
+(4 × MAD, at least 2%) doubling as the depth filter. SI's second-biggest pool (SI/SOL, $287k
+liquidity, $663k traded a day) sits about 3% from the median and crossed the band from round to round.
+
+Exit depth asks a different question from price: could you sell into this pool? So depth now has its
+own band of 10%. Pools inside the price band set the price and count for depth, pools between 2% and
+10% count only for liquidity and depth, and pools beyond 10% (mostly pairs against thin meme quote
+tokens, 10–14% off for SI) count for neither. Smoothing was rejected: it hides the jump and delays
+real falls. In the first 7 rounds after the change SI held at 7 pools and about $18.9k.
+
+Remaining smaller effect: the first round after a publisher restart can fall back to the formula for
+concentrated pools (mainnet reads rate-limited at startup), so that one round reads low.

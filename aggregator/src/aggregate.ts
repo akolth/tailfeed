@@ -31,8 +31,13 @@ export type FeedResult = {
   exitDepthDropPct: number;
   /** Share of the used pools' liquidity whose exit depth was measured from pool state, not the formula. */
   exitDepthMeasuredPct: number;
+  /** Pools counted for liquidity and exit depth. */
   poolsUsed: number;
+  /** The subset of those that also set the price (inside the tighter price band). */
+  poolsPriced: number;
   poolsRejected: { pool: string; name: string; reason: string }[];
+  /** Too far off to set the price, close enough to be a real market you can sell into. */
+  poolsDepthOnly: { pool: string; name: string; reason: string }[];
   naiveTopVolumePriceUsd: number | null;
   poolSpreadPct: number;
   computedAt: string;
@@ -44,6 +49,10 @@ const CONFIG = {
   minVolume24hUsd: Number(process.env.MIN_VOLUME_24H_USD ?? 100),
   minBandPct: 0.02, // never reject pools within 2% of the median
   madMultiplier: 4, // otherwise reject beyond 4x median absolute deviation
+  // Exit depth asks a different question from price: could you sell into this pool? A busy pool a
+  // few percent off the median is still a market, so depth uses a wider band than price. Sharing
+  // the price band made depth jump whenever a big pool crossed it (SI: $7k <-> $16k, 3 Dec).
+  depthBandPct: 0.1,
   exitDropPct: 0.05,
 };
 
@@ -146,25 +155,35 @@ export function aggregate(mint: string, pools: PoolQuote[], source = ""): FeedRe
   });
   if (candidates.length === 0) throw new Error(`No pools above $${CONFIG.minLiquidityUsd} liquidity for ${mint}`);
 
-  // Pass 1: rough median, then reject outliers by relative deviation.
+  // Pass 1: rough median, then sort pools by relative deviation into three groups: inside the
+  // price band (set the price and count for depth), inside only the wider depth band (count for
+  // liquidity and depth), and beyond both (ignored).
   const med1 = weightedMedian(candidates.map((p) => ({ v: p.priceUsd, w: p.liquidityUsd })));
   const devs = candidates.map((p) => ({ v: Math.abs(p.priceUsd / med1 - 1), w: p.liquidityUsd }));
   const mad = weightedMedian(devs);
   const band = Math.max(CONFIG.minBandPct, CONFIG.madMultiplier * mad);
+  const depthBand = Math.max(band, CONFIG.depthBandPct);
+  const pct = (x: number) => (x * 100).toFixed(1) + "%";
+  const priced: PoolQuote[] = [];
+  const depthOnly: FeedResult["poolsDepthOnly"] = [];
   candidates = candidates.filter((p) => {
     const d = Math.abs(p.priceUsd / med1 - 1);
-    if (d > band) {
-      rejected.push({ pool: p.pool, name: p.name, reason: `${(d * 100).toFixed(1)}% off median (band ${(band * 100).toFixed(1)}%)` });
+    if (d > depthBand) {
+      rejected.push({ pool: p.pool, name: p.name, reason: `${pct(d)} off median (beyond ${pct(depthBand)})` });
       return false;
     }
+    if (d > band) depthOnly.push({ pool: p.pool, name: p.name, reason: `${pct(d)} off median: counts for depth, not price (price band ${pct(band)})` });
+    else priced.push(p);
     return true;
   });
 
-  // Pass 2: final price and confidence from the pools that survived.
-  const price = weightedMedian(candidates.map((p) => ({ v: p.priceUsd, w: p.liquidityUsd })));
+  // Pass 2: final price and confidence from the pools inside the price band.
+  const price = weightedMedian(priced.map((p) => ({ v: p.priceUsd, w: p.liquidityUsd })));
+  const pricedW = priced.reduce((s, p) => s + p.liquidityUsd, 0);
+  const variance = priced.reduce((s, p) => s + p.liquidityUsd * (p.priceUsd - price) ** 2, 0) / pricedW;
+  const prices = priced.map((p) => p.priceUsd);
+  // Liquidity and depth from every pool inside the depth band.
   const totalW = candidates.reduce((s, p) => s + p.liquidityUsd, 0);
-  const variance = candidates.reduce((s, p) => s + p.liquidityUsd * (p.priceUsd - price) ** 2, 0) / totalW;
-  const prices = candidates.map((p) => p.priceUsd);
   const topVolume = [...pools].sort((a, b) => b.volume24hUsd - a.volume24hUsd)[0];
 
   return {
@@ -177,7 +196,9 @@ export function aggregate(mint: string, pools: PoolQuote[], source = ""): FeedRe
     exitDepthMeasuredPct: (candidates.filter((p) => p.depthMethod && p.depthMethod !== "constant-product")
       .reduce((s, p) => s + p.liquidityUsd, 0) / totalW) * 100,
     poolsUsed: candidates.length,
+    poolsPriced: priced.length,
     poolsRejected: rejected,
+    poolsDepthOnly: depthOnly,
     naiveTopVolumePriceUsd: topVolume?.priceUsd ?? null,
     poolSpreadPct: (Math.max(...prices) / Math.min(...prices) - 1) * 100,
     computedAt: new Date().toISOString(),
@@ -208,8 +229,9 @@ async function main() {
   console.log(`  30m EMA      $${smooth.ema.toPrecision(6)}  (status: ${smooth.status})`);
   console.log(`  collateral   $${smooth.collateral.toPrecision(6)}  = min(spot, EMA), what a lender should use`);
   console.log(`  naive price  $${feed.naiveTopVolumePriceUsd?.toPrecision(6)} (top-volume pool only)`);
-  console.log(`  liquidity    ${usd(feed.liquidityUsd)} across ${feed.poolsUsed} pools (spread ${feed.poolSpreadPct.toFixed(2)}%)`);
+  console.log(`  liquidity    ${usd(feed.liquidityUsd)} across ${feed.poolsUsed} pools, ${feed.poolsPriced} setting the price (spread ${feed.poolSpreadPct.toFixed(2)}%)`);
   console.log(`  exit depth   ${usd(feed.exitDepthUsd)} sellable before a ${feed.exitDepthDropPct}% drop (${feed.exitDepthMeasuredPct.toFixed(0)}% of liquidity measured from pool state)`);
+  for (const r of feed.poolsDepthOnly) console.log(`  depth only   ${r.name}: ${r.reason}`);
   for (const r of feed.poolsRejected) console.log(`  rejected     ${r.name}: ${r.reason}`);
   console.log(`  Data by Coingecko API · ${feed.source}`);
 }

@@ -49,3 +49,27 @@ test("exit depth matches the constant-product formula", () => {
 test("no usable pools throws instead of publishing a bad price", () => {
   assert.throws(() => aggregate("MINT", [pool("dust", 1, 100)]), /No pools/);
 });
+
+// SI on 3 Dec: its second-biggest pool sat ~3% off the median and crossed the price band from
+// round to round, so exit depth jumped between ~$7k and ~$16k.
+test("a busy pool a few percent off counts for exit depth but not for price", () => {
+  const f = aggregate("MINT", [
+    pool("main", 1.0, 540_000),
+    pool("near", 0.998, 80_000),
+    pool("drifting", 1.031, 290_000), // outside the 2% price band, inside the 10% depth band
+  ]);
+  assert.equal(f.poolsUsed, 3);
+  assert.equal(f.poolsPriced, 2);
+  assert.match(f.poolsDepthOnly[0].reason, /counts for depth, not price/);
+  assert.ok(f.priceUsd <= 1.0, `price ${f.priceUsd} must not be pulled up by the drifting pool`);
+  assert.equal(f.liquidityUsd, 910_000);
+  // all three pools are constant-product: depth is 1.2989% of the combined liquidity
+  assert.ok(Math.abs(f.exitDepthUsd / 910_000 - 0.012989) < 1e-5, `exit depth ${f.exitDepthUsd}`);
+});
+
+test("a pool beyond the depth band counts for neither", () => {
+  const f = aggregate("MINT", [pool("main", 1.0, 500_000), pool("odd-quote", 1.12, 8_000)]);
+  assert.equal(f.poolsUsed, 1);
+  assert.equal(f.liquidityUsd, 500_000);
+  assert.match(f.poolsRejected[0].reason, /beyond 10.0%/);
+});

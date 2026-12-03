@@ -464,7 +464,8 @@ function methodPage() {
   const params = [
     ["Pool liquidity floor", "$5,000", "Pools with less liquidity are ignored"],
     ["Minimum 24h volume", "$100", "Pools that haven't traded are ignored"],
-    ["Outlier band", "4 × MAD, at least 2%", "Pools further than this from the median price are dropped"],
+    ["Price band", "4 × MAD, at least 2%", "Only pools this close to the median set the price"],
+    ["Depth band", "10%", "Pools this close count toward liquidity and exit depth; pools further off are ignored"],
     ["Exit-depth drop", "5%", "Exit depth is what could be sold before the price falls this much"],
     ["Pool shape refresh", "10 min", "Concentrated pools are re-read from mainnet this often; their depth scales with live liquidity in between"],
     ["Update interval", "60 s", "How often the publisher pushes an observation"],
@@ -481,7 +482,7 @@ function methodPage() {
       <div class="section-head"><h2>Steps</h2></div>
       <ol>
         <li><b>Read every pool</b><span class="quiet">For each token, the publisher pulls every Solana pool Coingecko API tracks, with its price, liquidity and 24h volume.</span></li>
-        <li><b>Filter and aggregate</b><span class="quiet">Pools below the liquidity floor or with too little volume are dropped, then pools far from the median. The rest give a liquidity-weighted median price and a confidence band.</span></li>
+        <li><b>Filter and aggregate</b><span class="quiet">Pools below the liquidity floor or with too little volume are dropped. Pools close to the median give a liquidity-weighted median price and a confidence band. A busy pool a few percent off can't set the price, but it's still a market you could sell into, so it counts toward exit depth.</span></li>
         <li><b>Measure exit depth</b><span class="quiet">For constant-product pools, selling until the price is 5% lower always takes 1.3% of the pool, so the formula is exact. Concentrated-liquidity pools are read from mainnet: Meteora DLMM bins are summed, and Orca and Raydium CLMM liquidity is walked tick by tick down to a 5% lower price. Dead pump.fun bonding curves are left out.</span></li>
         <li><b>Publish onchain</b><span class="quiet">Every minute the observation goes to the Tailfeed program. The program applies the circuit breaker and computes the collateral price itself, so the publisher can't set it directly.</span></li>
         <li><b>Lend against it</b><span class="quiet">A lending program reads the feed account, refuses it if it's stale, and caps loans at exit depth × LTV, per position and across the market.</span></li>
