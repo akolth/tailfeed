@@ -93,8 +93,14 @@ async function publishOne(symbol: string, mintStr: string) {
 
 const fmt = (n: number) => (n >= 1 ? n.toFixed(4) : n.toPrecision(5));
 
+// On a flaky connection a fetch or a confirmation can wait forever and freeze the loop (seen 3 Dec).
+// Give each feed a hard deadline so one stuck call can't stop the others or the next round.
+const FEED_TIMEOUT_MS = Number(process.env.FEED_TIMEOUT_SEC ?? 50) * 1000;
+const withTimeout = <T>(p: Promise<T>, ms: number): Promise<T> =>
+  Promise.race([p, new Promise<T>((_, reject) => setTimeout(() => reject(new Error(`timed out after ${ms / 1000}s`)), ms).unref())]);
+
 async function round() {
-  const results = await Promise.allSettled(DEMO_FEEDS.map((f) => publishOne(f.symbol, f.mint)));
+  const results = await Promise.allSettled(DEMO_FEEDS.map((f) => withTimeout(publishOne(f.symbol, f.mint), FEED_TIMEOUT_MS)));
   const t = new Date().toISOString().slice(11, 19);
   results.forEach((r, i) => {
     const sym = DEMO_FEEDS[i].symbol.padEnd(9);
@@ -113,8 +119,17 @@ if (process.argv.includes("--once")) {
   await round();
   process.exit(0);
 }
+// Watchdog: if no round finishes for 5 intervals, exit so publisher/run.sh starts a fresh process.
+let lastRoundAt = Date.now();
+setInterval(() => {
+  if (Date.now() - lastRoundAt > INTERVAL_SEC * 5000) {
+    console.log("no round finished in 5 intervals; exiting for a clean restart");
+    process.exit(1);
+  }
+}, 15_000).unref();
 for (;;) {
   const started = Date.now();
   await round().catch((e) => console.log("round failed:", e.message));
+  lastRoundAt = Date.now();
   await new Promise((r) => setTimeout(r, Math.max(1000, INTERVAL_SEC * 1000 - (Date.now() - started))));
 }

@@ -57,7 +57,7 @@ export function apiBase(): { url: string; headers: Record<string, string>; sourc
 // 5-minute closes for one pool, priced in the given token, oldest first.
 export async function fetchCloses(pool: string, mint: string, bars = 72): Promise<{ ts: number; price: number }[]> {
   const { url, headers } = apiBase();
-  const res = await fetch(`${url}/networks/solana/pools/${pool}/ohlcv/minute?aggregate=5&limit=${bars}&token=${mint}&currency=usd`, { headers });
+  const res = await fetch(`${url}/networks/solana/pools/${pool}/ohlcv/minute?aggregate=5&limit=${bars}&token=${mint}&currency=usd`, { headers, signal: AbortSignal.timeout(20_000) });
   if (!res.ok) throw new Error(`Coingecko ${res.status} on OHLCV`);
   const body = (await res.json()) as any;
   return (body.data?.attributes?.ohlcv_list ?? [])
@@ -71,7 +71,7 @@ export async function fetchPools(mint: string, pages = 5): Promise<PoolQuote[]> 
   const { url, headers } = apiBase();
   const out: PoolQuote[] = [];
   for (let page = 1; page <= pages; page++) {
-    const res = await fetch(`${url}/networks/solana/tokens/${mint}/pools?page=${page}`, { headers });
+    const res = await fetch(`${url}/networks/solana/tokens/${mint}/pools?page=${page}`, { headers, signal: AbortSignal.timeout(20_000) });
     if (!res.ok) throw new Error(`Coingecko ${res.status}: ${await res.text()}`);
     const body = (await res.json()) as { data: any[] };
     for (const p of body.data ?? []) {
