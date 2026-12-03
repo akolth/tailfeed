@@ -16,7 +16,8 @@
     "lend:demo": "node --env-file-if-exists=.env lend/src/demo.ts",
     "web": "node --env-file-if-exists=.env web/dev.ts",
     "lend:repay": "node --env-file-if-exists=.env lend/src/repay.ts",
-    "depth": "node --env-file-if-exists=.env aggregator/src/depth-check.ts"
+    "depth": "node --env-file-if-exists=.env aggregator/src/depth-check.ts",
+    "build:vercel": "node web/build-vercel.mjs"
   },
   "engines": {
     "node": ">=23"
@@ -24,5 +25,8 @@
   "dependencies": {
     "@solana/spl-token": "^0.4.13",
     "@solana/web3.js": "^1.98.4"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.2"
   }
 }
