@@ -100,7 +100,8 @@ const FEED_TIMEOUT_MS = Number(process.env.FEED_TIMEOUT_SEC ?? 50) * 1000;
 const withTimeout = <T>(p: Promise<T>, ms: number): Promise<T> =>
   Promise.race([p, new Promise<T>((_, reject) => setTimeout(() => reject(new Error(`timed out after ${ms / 1000}s`)), ms).unref())]);
 
-async function round() {
+// Returns how many feeds the round wrote (or deliberately skipped); 0 means every one failed.
+async function round(): Promise<number> {
   const results = await Promise.allSettled(DEMO_FEEDS.map((f) => withTimeout(publishOne(f.symbol, f.mint), FEED_TIMEOUT_MS)));
   const t = new Date().toISOString().slice(11, 19);
   results.forEach((r, i) => {
@@ -113,6 +114,7 @@ async function round() {
         (e.previewAgrees ? "" : "  !! PREVIEW MISMATCH"),
     );
   });
+  return results.filter((r) => r.status === "fulfilled").length;
 }
 
 console.log(`Tailfeed publisher ${publisher.publicKey.toBase58()} · every ${INTERVAL_SEC}s · Data by Coingecko API (${source})`);
@@ -120,7 +122,13 @@ if (process.argv.includes("--once")) {
   await round();
   process.exit(0);
 }
-// Watchdog: if no round finishes for 5 intervals, exit so publisher/run.sh starts a fresh process.
+// Two watchdogs, both exit so publisher/run.sh starts a fresh process (new connection, new state):
+// - a round that never finishes: nothing completes for 5 intervals.
+// - rounds that finish but publish nothing: 3 in a row with every feed failing. On 3 Dec every send
+//   expired ("block height exceeded") for over an hour while rounds kept finishing; a fresh process
+//   fixed it at once. 3 rounds keeps feeds well inside the lenders' 10-minute staleness limit.
+const MAX_EMPTY_ROUNDS = Number(process.env.MAX_EMPTY_ROUNDS ?? 3);
+let emptyRounds = 0;
 let lastRoundAt = Date.now();
 setInterval(() => {
   if (Date.now() - lastRoundAt > INTERVAL_SEC * 5000) {
@@ -130,7 +138,12 @@ setInterval(() => {
 }, 15_000).unref();
 for (;;) {
   const started = Date.now();
-  await round().catch((e) => console.log("round failed:", e.message));
+  const published = await round().catch((e) => (console.log("round failed:", e.message), 0));
   lastRoundAt = Date.now();
+  emptyRounds = published > 0 ? 0 : emptyRounds + 1;
+  if (emptyRounds >= MAX_EMPTY_ROUNDS) {
+    console.log(`${emptyRounds} rounds in a row published nothing; exiting for a clean restart`);
+    process.exit(1);
+  }
   await new Promise((r) => setTimeout(r, Math.max(1000, INTERVAL_SEC * 1000 - (Date.now() - started))));
 }
