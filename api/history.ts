@@ -25,7 +25,7 @@ async function load(mint: string, limit: number) {
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   const q = query(req);
-  const feed = findFeed(q.get("symbol"));
+  const feed = findFeed(q.get("mint") ?? q.get("symbol"));
   if (!feed) return send(res, 404, { error: "unknown feed" });
   const limit = Math.min(Math.max(Number(q.get("limit")) || 180, 10), 500);
   try {

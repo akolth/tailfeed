@@ -9,7 +9,7 @@ import { SIM_PAYER, decodeFeed, devnet, feedPda, findFeed, query, rpc, safeError
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   const q = query(req);
-  const feed = findFeed(q.get("symbol"));
+  const feed = findFeed(q.get("mint") ?? q.get("symbol"));
   const market = devnet.markets.find((m) => m.feedMint === feed?.mint);
   if (!feed || !market) return send(res, 404, { error: "unknown market" });
   const usd = Number(q.get("usd"));

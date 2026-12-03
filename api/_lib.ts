@@ -17,8 +17,9 @@ export const SIM_PAYER = new PublicKey("GnttBsp12jAxpHYugDnuTtTmkbdyne2AcPNDUVQo
 let conn: Connection | undefined;
 export const rpc = () => (conn ??= new Connection(process.env.SOLANA_RPC_URL || "https://api.devnet.solana.com", "confirmed"));
 
-export const findFeed = (symbol: string | null) =>
-  DEMO_FEEDS.find((f) => f.symbol.toLowerCase() === (symbol ?? "").toLowerCase());
+// Mint is the unique key (tickers can collide); a ticker still works and finds the first match.
+export const findFeed = (key: string | null) =>
+  DEMO_FEEDS.find((f) => f.mint === key) ?? DEMO_FEEDS.find((f) => f.symbol.toLowerCase() === (key ?? "").toLowerCase());
 
 export const query = (req: IncomingMessage) => new URL(req.url ?? "/", "http://local").searchParams;
 

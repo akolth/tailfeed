@@ -8,26 +8,65 @@ const LTV = 0.5;
 const C = { ink: "#14213d", ink2: "#55607a", ink3: "#8a93a8", rule: "#eceff4", held: "#a8670b" };
 const view = document.getElementById("view");
 
+// The skip link must not touch the hash, which drives routing.
+document.getElementById("skip").addEventListener("click", (e) => { e.preventDefault(); view.focus(); });
+
 const explorer = (kind, id) => `https://explorer.solana.com/${kind}/${id}?cluster=devnet`;
 document.getElementById("prog-oracle").href = explorer("address", ORACLE);
 document.getElementById("prog-lend").href = explorer("address", LEND);
 
 // ---------- formatting ----------
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const DASH = `<span class="quiet">—</span>`;
+// significant digits for prices under $1, shared by the text and the chart axis
+const priceDigits = (n) => Math.min(12, Math.max(4, 3 - Math.floor(Math.log10(n)) + 1));
 function price(n) {
-  if (!Number.isFinite(n) || n === 0) return "$0";
+  if (!Number.isFinite(n)) return "—";
+  if (n === 0) return "$0";
+  if (n < 0) return "−" + price(-n);
   if (n >= 1) return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
-  const digits = Math.min(12, Math.max(4, 3 - Math.floor(Math.log10(n)) + 1));
-  return "$" + n.toFixed(digits);
+  return "$" + n.toFixed(priceDigits(n));
 }
 const usd = (n, d = 0) => "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
-const usd2 = (n) => usd(n, Math.abs(n) < 1000 ? 2 : 0);
+// cents only where they matter: above zero and under $1,000
+const usd2 = (n) => usd(n, n > 0 && n < 1000 ? 2 : 0);
 const compact = (n) => "$" + Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
-const ago = (s) => (s < 90 ? `${s}s ago` : s < 5400 ? `${Math.round(s / 60)} min ago` : `${Math.round(s / 3600)} h ago`);
+// clamp: the publisher's clock can run a few seconds ahead of the server
+function ago(s) {
+  s = Math.max(0, s);
+  return s < 90 ? `${s}s ago` : s < 5400 ? `${Math.round(s / 60)} min ago` : s < 172_800 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86_400)} days ago`;
+}
 const short = (a) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 const pct = (a, b) => (b > 0 ? (a / b) * 100 : 0);
 const pctLabel = (p) => (p < 10 ? p.toFixed(1) : p.toFixed(0)) + "%";
+const tokens = (n) => (n >= 1000 ? Math.round(n).toLocaleString("en-US") : n.toLocaleString("en-US", { maximumSignificantDigits: 4 }));
+
+// ---------- feeds: mint is the key, because tickers collide ----------
+const unpublished = (f) => !f.missing && (f.status === "initialised" || !(f.spot > 0));
+const usable = (f) => !f.missing && !unpublished(f);
+let dupTickers = new Set();
+function noteDups(feeds) {
+  const seen = new Map();
+  feeds.forEach((f) => seen.set(f.symbol.toLowerCase(), (seen.get(f.symbol.toLowerCase()) ?? 0) + 1));
+  dupTickers = new Set([...seen].filter(([, n]) => n > 1).map(([s]) => s));
+}
+const isDup = (f) => dupTickers.has(f.symbol.toLowerCase());
+// a ticker, plus the start of the mint when another feed shares it
+const tick = (f) => esc(f.symbol) + (isDup(f) ? ` <span class="mintref">${f.mint.slice(0, 4)}…</span>` : "");
+const tickText = (f) => f.symbol + (isDup(f) ? ` · ${f.mint.slice(0, 4)}…` : "");
+const feedHref = (f) => `#/feed/${encodeURIComponent(isDup(f) ? f.mint : f.symbol)}`;
+const findFeed = (feeds, key) => feeds.find((x) => x.mint === key) ?? feeds.find((x) => x.symbol.toLowerCase() === key.toLowerCase());
+// a full-width message row; the inner block stays in view when the table is wider than the screen
+const msgRow = (cols, cls, html) => `<tr><td colspan="${cols}" class="${cls}"><span class="cell-msg">${html}</span></td></tr>`;
+async function getFeeds() {
+  const { feeds } = await getJSON("/api/feeds");
+  noteDups(feeds);
+  return feeds;
+}
+
 function status(f) {
+  if (f.missing) return `<span class="status stale">missing</span>`;
+  if (unpublished(f)) return `<span class="status pending">not published</span>`;
   if (f.ageSec > MAX_FEED_AGE) return `<span class="status stale">stale</span>`;
   const label = { "confirmed-jump": "jump confirmed", held: `held ${f.pendingCount ?? ""}/3` }[f.status] ?? f.status;
   return `<span class="status ${esc(f.status)}">${esc(label)}</span>`;
@@ -68,9 +107,11 @@ function homePage() {
       a <b>collateral price</b> that resists manipulation, and the <b>exit depth</b>, the dollars that could be sold
       before the price falls 5%.</p>
 
-    <div class="depth-fig" id="fig">
+    <div class="depth-fig" id="fig" aria-busy="true">
       <div class="depth-key"><span><i class="k-liq"></i>Pool liquidity</span><span><i class="k-exit"></i>Exit depth, on the same scale</span></div>
-      <div class="loading">Reading feeds from devnet…</div>
+      ${Array.from({ length: 5 }, () => `<div class="depth-row"><span class="t"><span class="skel w-s"></span></span>
+        <div class="bars"><div class="bar-liq"></div><div class="bar-exit" style="--r:0"></div></div>
+        <span class="v"><span class="skel"></span><br><span class="skel w-s"></span></span></div>`).join("")}
     </div>
 
     <section>
@@ -80,7 +121,8 @@ function homePage() {
           <th>Token</th><th>Spot</th><th>Collateral price<sup>1</sup></th><th>vs spot</th>
           <th>Pool liquidity</th><th>Exit depth<sup>2</sup></th><th>Lendable<sup>3</sup></th><th>Status<sup>4</sup></th><th>Updated</th>
         </tr></thead>
-        <tbody id="rows"><tr><td colspan="9" class="loading">Reading feeds from devnet…</td></tr></tbody>
+        <tbody id="rows">${Array.from({ length: 5 }, () => `<tr>${[1, 2, 2, 1, 2, 1, 1, 2, 1].map((w) =>
+          `<td><span class="skel ${w === 1 ? "w-s" : ""}"></span></td>`).join("")}</tr>`).join("")}</tbody>
       </table></div>
       <p class="source">Source: Coingecko API pool data, aggregated by Tailfeed and read from each token's feed account on Solana devnet.</p>
       <ol class="notes">
@@ -92,27 +134,22 @@ function homePage() {
     </section>`;
 
   const draw = async () => {
+    const fig = document.getElementById("fig");
     try {
-      const { feeds } = await getJSON("/api/feeds");
-      const live = feeds.filter((f) => !f.missing);
+      const feeds = await getFeeds();
+      const live = feeds.filter(usable);
       const newest = live.length ? Math.min(...live.map((f) => f.ageSec)) : null;
       document.getElementById("asof").textContent = `Live from Solana devnet · newest update ${newest == null ? "—" : ago(newest)}`;
 
-      document.getElementById("fig").innerHTML = `
-        <div class="depth-key"><span><i class="k-liq"></i>Pool liquidity</span><span><i class="k-exit"></i>Exit depth, on the same scale</span></div>
-        ${live.map((f) => {
-          const p = pct(f.exitDepthUsd, f.liquidityUsd);
-          return `<div class="depth-row">
-            <span class="t">${esc(f.symbol)}</span>
-            <div class="bars" aria-hidden="true"><div class="bar-liq"></div><div class="bar-exit" style="width:${Math.min(100, p)}%"></div></div>
-            <span class="v"><b>${usd(f.exitDepthUsd)}</b> of ${compact(f.liquidityUsd)}<br>${pctLabel(p)} sellable</span>
-          </div>`;
-        }).join("")}`;
+      drawDepthFigure(fig, live);
 
-      document.getElementById("rows").innerHTML = live.map((f) => {
+      // every configured feed gets a row, including ones not yet published or missing on devnet
+      document.getElementById("rows").innerHTML = feeds.length ? feeds.map((f) => {
+        const link = `<td class="tok"><a href="${feedHref(f)}">${tick(f)}</a></td>`;
+        if (!usable(f)) return `<tr class="link" data-href="${feedHref(f)}">${link}${`<td>${DASH}</td>`.repeat(6)}<td>${status(f)}</td><td>${DASH}</td></tr>`;
         const disc = pct(f.collateral - f.spot, f.spot);
-        return `<tr class="link" data-sym="${esc(f.symbol)}">
-          <td class="tok"><a href="#/feed/${encodeURIComponent(f.symbol)}">${esc(f.symbol)}</a></td>
+        return `<tr class="link" data-href="${feedHref(f)}">
+          ${link}
           <td class="quiet">${price(f.spot)}</td>
           <td>${price(f.collateral)}</td>
           <td class="${disc < -0.05 ? "cut" : "quiet"}">${disc < -0.05 ? "−" + Math.abs(disc).toFixed(1) + "%" : "at spot"}</td>
@@ -122,11 +159,13 @@ function homePage() {
           <td>${status(f)}</td>
           <td class="quiet">${ago(f.ageSec)}</td>
         </tr>`;
-      }).join("");
-      document.querySelectorAll("#rows tr[data-sym]").forEach((tr) =>
-        tr.addEventListener("click", (e) => { if (!e.target.closest("a")) location.hash = `#/feed/${encodeURIComponent(tr.dataset.sym)}`; }));
+      }).join("") : msgRow(9, "note", "No feeds are configured yet.");
+      document.querySelectorAll("#rows tr[data-href]").forEach((tr) =>
+        tr.addEventListener("click", (e) => { if (!e.target.closest("a")) location.hash = tr.dataset.href; }));
     } catch (e) {
-      document.getElementById("rows").innerHTML = `<tr><td colspan="9" class="err">Couldn't read the feeds: ${esc(e.message)}. Retrying in 20 seconds.</td></tr>`;
+      document.getElementById("rows").innerHTML = msgRow(9, "err", `Couldn't read the feeds: ${esc(e.message)}. Retrying in 20 seconds.`);
+      // don't leave the figure loading forever; the next successful read redraws it
+      if (fig.hasAttribute("aria-busy")) drawDepthFigure(fig, [], "Exit depth will appear here once the feeds load.");
     }
   };
   draw();
@@ -134,22 +173,63 @@ function homePage() {
   cleanup = () => clearInterval(t);
 }
 
-// ---------- one feed: its sheet, and charts rebuilt from onchain FeedUpdated events ----------
-async function feedPage(symbol) {
-  view.innerHTML = `<div class="loading">Loading ${esc(symbol)}…</div>`;
-  let feeds;
-  try { ({ feeds } = await getJSON("/api/feeds")); } catch (e) { view.innerHTML = `<p class="err">Couldn't read the feeds: ${esc(e.message)}</p>`; return; }
-  const f = feeds.find((x) => x.symbol.toLowerCase() === symbol.toLowerCase());
-  if (!f || f.missing) { view.innerHTML = `<p class="err">There's no feed called ${esc(symbol)}. <a href="#/">See all feeds</a>.</p>`; return; }
-  const sellable = pct(f.exitDepthUsd, f.liquidityUsd);
+// The one drawn moment: on first load each exit-depth bar draws out from the left, with short,
+// uneven delays. Later refreshes update the same bars in place so changes glide instead of redrawing.
+const DELAYS = [0, 60, 100, 170, 210, 260, 300];
+const FIG_MAX = 8;
+function drawDepthFigure(fig, all, emptyText = "No feeds have been published yet.") {
+  // with many feeds, the figure keeps the largest by liquidity (in their usual order); the table has them all
+  const keep = new Set([...all].sort((a, b) => b.liquidityUsd - a.liquidityUsd).slice(0, FIG_MAX));
+  const feeds = all.filter((f) => keep.has(f));
+  // a sliver marks "a little"; zero gets no bar at all
+  const ratio = (f) => (f.exitDepthUsd > 0 ? Math.max(0.004, Math.min(1, f.exitDepthUsd / (f.liquidityUsd || 1))) : 0);
+  const label = (f) => `<b>${usd(f.exitDepthUsd)}</b> of ${compact(f.liquidityUsd)}<br>${pctLabel(pct(f.exitDepthUsd, f.liquidityUsd))} sellable`;
+  const rows = [...fig.querySelectorAll(".depth-row[data-mint]")];
+  if (rows.length && rows.length === feeds.length && rows.every((r, i) => r.dataset.mint === feeds[i].mint)) {
+    feeds.forEach((f, i) => {
+      rows[i].querySelector(".bar-exit").style.setProperty("--r", ratio(f));
+      rows[i].querySelector(".v").innerHTML = label(f);
+    });
+    return;
+  }
+  fig.removeAttribute("aria-busy");
+  fig.classList.add("draw");
+  const more = all.length > feeds.length ? `<p class="fig-note">The ${feeds.length} largest of ${all.length} feeds by pool liquidity. All of them are in the table below.</p>` : "";
+  fig.innerHTML = `
+    <div class="depth-key"><span><i class="k-liq"></i>Pool liquidity</span><span><i class="k-exit"></i>Exit depth, on the same scale</span></div>
+    ${feeds.length ? "" : `<p class="fig-note">${esc(emptyText)}</p>`}
+    ${feeds.map((f, i) => `<div class="depth-row" data-mint="${esc(f.mint)}">
+      <span class="t">${tick(f)}</span>
+      <div class="bars" aria-hidden="true"><div class="bar-liq"></div><div class="bar-exit" style="--r:${ratio(f)};--d:${DELAYS[i % DELAYS.length]}ms"></div></div>
+      <span class="v">${label(f)}</span>
+    </div>`).join("")}${more}`;
+  // drop the entrance class once it has played, so refreshes use the transition only
+  setTimeout(() => fig.classList.remove("draw"), 1300);
+}
 
-  view.innerHTML = `
-    <div class="crumb"><a href="#/">Feeds</a> / ${esc(f.symbol)}</div>
+// ---------- one feed: its sheet, and charts rebuilt from onchain FeedUpdated events ----------
+async function feedPage(key) {
+  view.innerHTML = `<div class="loading">Loading ${esc(key.length > 20 ? short(key) : key)}…</div>`;
+  let feeds;
+  try { feeds = await getFeeds(); } catch (e) { view.innerHTML = `<p class="err">Couldn't read the feeds: ${esc(e.message)}</p>`; return; }
+  const f = findFeed(feeds, key);
+  if (!f) { view.innerHTML = `<p class="err">There's no feed called ${esc(key)}. <a href="#/">See all feeds</a>.</p>`; return; }
+  const sellable = pct(f.exitDepthUsd, f.liquidityUsd);
+  const head = `
+    <div class="crumb"><a href="#/">Feeds</a> / ${tick(f)}</div>
     <div class="sheet-title"><h1>${esc(f.symbol)}</h1>${status(f)}</div>
     <div class="ids">
-      <span>Token <a href="https://solscan.io/token/${f.mint}" target="_blank" rel="noopener">${f.mint}</a> (mainnet)</span>
-      <span>Feed account <a href="${explorer("address", f.feed)}" target="_blank" rel="noopener">${f.feed}</a> (devnet)</span>
-    </div>
+      <span>Token <a href="https://solscan.io/token/${esc(f.mint)}" target="_blank" rel="noopener">${esc(f.mint)}</a> (mainnet)</span>
+      <span>Feed account <a href="${explorer("address", f.feed)}" target="_blank" rel="noopener">${esc(f.feed)}</a> (devnet)</span>
+    </div>`;
+  if (!usable(f)) {
+    view.innerHTML = head + `<p class="note-block">${f.missing
+      ? `This feed is configured, but its account isn't on Solana devnet, so there's nothing to read. Lenders can't use it.`
+      : `This feed account exists, but the publisher hasn't written an observation to it yet. Lenders can't use it until it has a price.`}</p>`;
+    return;
+  }
+
+  view.innerHTML = head + `
     <dl class="kv">
       ${[
         ["Spot", price(f.spot), "liquidity-weighted median of pools"],
@@ -168,6 +248,7 @@ async function feedPage(symbol) {
           <span><i style="background:${C.ink3}"></i>Spot</span>
           <span><i style="background:${C.ink};height:3px"></i>Collateral price</span>
           <span><i style="background:${C.held};height:8px;width:8px"></i>Held by the circuit breaker</span>
+          <span><i class="k-jump"></i>Jump confirmed</span>
         </div>
         <div class="chart" id="price-chart"></div>
       </div>
@@ -188,9 +269,13 @@ async function feedPage(symbol) {
     </section>`;
 
   try {
-    const { events } = await getJSON(`/api/history?symbol=${encodeURIComponent(f.symbol)}&limit=180`);
+    const { events } = await getJSON(`/api/history?mint=${encodeURIComponent(f.mint)}&limit=180`);
     if (!document.getElementById("updates")) return; // the reader has moved to another page
     drawCharts(events);
+    if (!events.length) {
+      document.getElementById("updates").innerHTML = msgRow(6, "note", "No updates found in the recent transaction history.");
+      return;
+    }
     document.getElementById("updates").innerHTML = events.slice(-15).reverse().map((e) => `
       <tr>
         <td>${new Date(e.observedAt * 1000).toISOString().slice(5, 19).replace("T", " ")}</td>
@@ -215,32 +300,40 @@ function drawCharts(events) {
   if (!LC || !priceEl) return;
   const pts = []; // unique, ascending times (the chart library requires it)
   for (const e of events) if (!pts.length || e.observedAt > pts[pts.length - 1].observedAt) pts.push(e);
-  if (pts.length > 1) {
-    const span = pts[pts.length - 1].observedAt - pts[0].observedAt;
-    const held = pts.filter((e) => e.status === "held").length;
-    document.getElementById("range").textContent =
-      `${pts.length} onchain updates over ${span < 5400 ? Math.round(span / 60) + " min" : (span / 3600).toFixed(1) + " h"} · ${held ? held + " held" : "no moves held"}`;
+  const range = document.getElementById("range");
+  if (!pts.length) {
+    range.textContent = "No recent onchain updates";
+    for (const el of [priceEl, depthEl]) el.innerHTML = `<p class="chart-empty">No updates in the recent transaction history to chart.</p>`;
+    return;
   }
+  const span = pts[pts.length - 1].observedAt - pts[0].observedAt;
+  const held = pts.filter((e) => e.status === "held").length;
+  range.textContent = pts.length === 1 ? "1 onchain update so far"
+    : `${pts.length} onchain updates over ${span < 5400 ? Math.round(span / 60) + " min" : (span / 3600).toFixed(1) + " h"} · ${held ? held + " held" : "no moves held"}`;
+  // price step sized to the token, so sub-cent prices get a real axis instead of 0.01 steps
+  const lo = Math.min(...pts.map((e) => e.collateral).filter((n) => n > 0), ...pts.map((e) => e.spot).filter((n) => n > 0));
+  const minMove = Number.isFinite(lo) && lo < 1 ? 10 ** -priceDigits(lo) : 0.0001;
+  const priceFormat = { type: "custom", formatter: price, minMove };
   const base = {
     layout: { background: { color: "#ffffff" }, textColor: C.ink2, fontFamily: "IBM Plex Mono, monospace", fontSize: 11 },
     grid: { vertLines: { visible: false }, horzLines: { color: C.rule } },
     rightPriceScale: { borderVisible: false },
-    timeScale: { borderColor: C.ink, timeVisible: true, secondsVisible: false },
+    timeScale: { borderColor: C.ink, timeVisible: true, secondsVisible: false, rightOffset: 3 },
     crosshair: { mode: 0, vertLine: { color: C.ink3, labelBackgroundColor: C.ink }, horzLine: { color: C.ink3, labelBackgroundColor: C.ink } },
     handleScroll: { mouseWheel: false, pressedMouseMove: true },
     handleScale: { mouseWheel: false, pinch: true, axisPressedMouseMove: true },
     autoSize: true,
   };
   const pc = LC.createChart(priceEl, { ...base, localization: { priceFormatter: price } });
-  const spot = pc.addLineSeries({ color: C.ink3, lineWidth: 1, priceLineVisible: false, lastValueVisible: false });
-  const coll = pc.addLineSeries({ color: C.ink, lineWidth: 2, priceLineVisible: false });
+  const spot = pc.addLineSeries({ color: C.ink3, lineWidth: 1, priceLineVisible: false, lastValueVisible: false, priceFormat });
+  const coll = pc.addLineSeries({ color: C.ink, lineWidth: 2, priceLineVisible: false, priceFormat });
   spot.setData(pts.map((e) => ({ time: e.observedAt, value: e.spot })));
   coll.setData(pts.map((e) => ({ time: e.observedAt, value: e.collateral })));
+  // no marker text: consecutive held updates overlap and clip at the edge; the legend names the square
   spot.setMarkers(pts.filter((e) => e.status === "held" || e.status === "confirmed-jump").map((e) => ({
     time: e.observedAt, position: "aboveBar",
     shape: e.status === "held" ? "square" : "arrowDown",
     color: e.status === "held" ? C.held : C.ink,
-    text: e.status === "held" ? "held" : "confirmed",
   })));
   pc.timeScale().fitContent();
 
@@ -253,11 +346,18 @@ function drawCharts(events) {
 }
 
 // ---------- borrow: simulate the lend program's quote, shown as a haircut ledger ----------
+// "50000", "$50,000", "50k", "1.5m": returns dollars, or NaN if it can't be read
+function parseUsd(s) {
+  const m = /^\$?\s*(\d+(?:\.\d+)?|\.\d+)\s*([kmb])?$/i.exec(String(s).replace(/[,\s]/g, ""));
+  return m ? Number(m[1]) * ({ k: 1e3, m: 1e6, b: 1e9 }[(m[2] ?? "").toLowerCase()] ?? 1) : NaN;
+}
+
 async function borrowPage(preset) {
-  let feeds = [];
-  try { ({ feeds } = await getJSON("/api/feeds")); } catch {}
-  const symbols = feeds.filter((f) => !f.missing).map((f) => f.symbol);
-  const pick = symbols.find((s) => s.toLowerCase() === (preset ?? "").toLowerCase()) ?? symbols[0] ?? "INFINITE";
+  let feeds = [], loadErr = "";
+  try { feeds = await getFeeds(); } catch (e) { loadErr = e.message; }
+  const markets = feeds.filter(usable);
+  const open = (f) => f.ageSec <= MAX_FEED_AGE;
+  const pick = (preset && findFeed(markets, preset)) ?? markets.find(open) ?? markets[0];
   view.innerHTML = `
     <h1>What would you lend against it?</h1>
     <p class="lede">Deposit a long-tail token as collateral. A lender that trusts spot price lends half its spot value.
@@ -265,12 +365,12 @@ async function borrowPage(preset) {
     <div class="borrow">
       <form class="terms" id="terms">
         <label for="sym">Collateral token
-          <select id="sym">${symbols.map((s) => `<option ${s === pick ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>
+          <select id="sym">${markets.map((f) => `<option value="${esc(f.mint)}" ${f === pick ? "selected" : ""} ${open(f) ? "" : "disabled"}>${esc(tickText(f))}${open(f) ? "" : " (stale)"}</option>`).join("")}</select>
         </label>
         <label for="amt">Deposit, valued at spot (USD)
           <input id="amt" inputmode="decimal" value="50000" autocomplete="off" />
         </label>
-        <div class="presets" role="group" aria-label="Example amounts">${[1000, 10000, 50000, 250000].map((n) => `<button type="button" data-v="${n}">${compact(n)}</button>`).join("")}</div>
+        <div class="presets" role="group" aria-label="Example amounts">${[1000, 10000, 50000, 250000].map((n) => `<button type="button" data-v="${n}" aria-pressed="${n === 50000}">${compact(n)}</button>`).join("")}</div>
         <p>This runs the lending program's read-only <code>quote</code> instruction against the live feed on devnet.
           Nothing is signed or sent, and you don't need a wallet.</p>
       </form>
@@ -279,19 +379,31 @@ async function borrowPage(preset) {
 
   const sym = document.getElementById("sym");
   const amt = document.getElementById("amt");
+  if (!markets.length) {
+    sym.disabled = amt.disabled = true;
+    document.querySelectorAll(".presets button").forEach((b) => (b.disabled = true));
+    document.getElementById("out").innerHTML = loadErr
+      ? `<p class="err">Couldn't read the feeds: ${esc(loadErr)}</p>`
+      : `<p class="note-block">No lending markets are open: no feed has published a price yet.</p>`;
+    return;
+  }
   let seq = 0;
   const run = async () => {
-    const n = Number(String(amt.value).replace(/[$,\s]/g, ""));
+    const n = parseUsd(amt.value);
     const out = document.getElementById("out");
-    if (!(n > 0)) { out.innerHTML = `<p class="err">Enter a dollar amount above zero.</p>`; return; }
+    document.querySelectorAll(".presets button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.v) === n)));
+    if (!amt.value.trim()) { out.innerHTML = `<p class="err">Enter a deposit amount, like 50000 or 50k.</p>`; return; }
+    if (!Number.isFinite(n)) { out.innerHTML = `<p class="err">Couldn't read “${esc(amt.value)}” as a dollar amount. Try 50000 or 50k.</p>`; return; }
+    if (!(n > 0)) { out.innerHTML = `<p class="err">The deposit has to be more than $0.</p>`; return; }
+    if (n > 1e9) { out.innerHTML = `<p class="err">The demo quotes deposits up to $1B.</p>`; return; }
     const mine = ++seq;
-    out.style.opacity = ".5";
+    out.classList.add("busy");
     try {
-      const q = await getJSON(`/api/quote?symbol=${encodeURIComponent(sym.value)}&usd=${n}`);
+      const q = await getJSON(`/api/quote?mint=${encodeURIComponent(sym.value)}&usd=${n}`);
       if (mine === seq) out.innerHTML = quoteView(q);
     } catch (e) {
       if (mine === seq) out.innerHTML = `<p class="err">Couldn't get a quote: ${esc(e.message)}</p>`;
-    } finally { if (mine === seq) out.style.opacity = "1"; }
+    } finally { if (mine === seq) out.classList.remove("busy"); }
   };
   let t;
   amt.addEventListener("input", () => { clearTimeout(t); t = setTimeout(run, 350); });
@@ -320,13 +432,13 @@ function quoteView(q) {
 
     <div class="recover" aria-hidden="true">
       <div class="bar-liq"></div>
-      <div class="bar-exit" style="width:${Math.min(100, recoverPct)}%;margin-top:3px"></div>
+      <div class="bar-exit" style="--r:${Math.max(0.004, Math.min(1, recoverPct / 100))}"></div>
       <div class="cap"><span>Recoverable by selling ${usd2(q.cappedValueUsd)} (${pctLabel(recoverPct)})</span><span>Deposit at spot ${usd(q.usd)}</span></div>
     </div>
 
     <table class="ledger">
       <tr><td><span class="op"></span>Deposit, valued at spot
-        <span class="why">${Math.round(q.tokens).toLocaleString("en-US")} ${esc(q.symbol)} × ${price(q.spot)}</span></td><td class="num">${usd2(q.usd)}</td></tr>
+        <span class="why">${tokens(q.tokens)} ${esc(q.symbol)} × ${price(q.spot)}</span></td><td class="num">${usd2(q.usd)}</td></tr>
       <tr><td><span class="op">−</span>Price haircut
         <span class="why">Valued at the collateral price, ${price(q.collateral)}: the lowest of spot, its ~30-minute average and any fall still being confirmed</span></td>
         <td class="num ${priceCut > 0.005 ? "cut" : ""}">${priceCut > 0.005 ? "−" + usd2(priceCut) : usd2(0)}</td></tr>
@@ -343,7 +455,7 @@ function quoteView(q) {
         <td class="num">${usd2(allowed)}</td></tr>
     </table>
 
-    ${unsecured > 1 ? `<p class="exposure">The spot-price lender would lend ${usd2(q.naiveMaxDebt)} against collateral that recovers about
+    ${unsecured > 1 ? `<p class="exposure"><span class="tag">Unsecured</span>The spot-price lender would lend ${usd2(q.naiveMaxDebt)} against collateral that recovers about
       ${usd2(q.cappedValueUsd)} when sold. <b class="cut">${usd2(unsecured)}</b> of that loan is unsecured. That gap is how thin tokens become bad debt.</p>` : ""}`;
 }
 

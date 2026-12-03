@@ -164,3 +164,14 @@ export const DEMO_FEEDS: { symbol: string; mint: string }[] = [
   { symbol: "WOJAK", mint: "8J69rbLTzWWgUJziFY8jeu5tDwEPBwUz4pKBMr5rpump" },
   { symbol: "Fartcoin", mint: "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump" },
 ];
+
+// Checked on load. Mints are the key everywhere, so they must be unique. Tickers may repeat (the
+// explorer disambiguates them), but follow Metaplex's limit of 10 bytes so they fit the layout.
+{
+  const mints = new Set<string>();
+  for (const f of DEMO_FEEDS) {
+    if (mints.has(f.mint)) throw new Error(`DEMO_FEEDS: mint ${f.mint} is listed twice`);
+    mints.add(f.mint);
+    if (!f.symbol || Buffer.byteLength(f.symbol) > 10) throw new Error(`DEMO_FEEDS: symbol "${f.symbol}" must be 1-10 bytes`);
+  }
+}
