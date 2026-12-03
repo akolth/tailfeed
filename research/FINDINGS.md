@@ -37,3 +37,40 @@ Data: Coingecko API (Pro, onchain endpoints). 24 Solana tokens taken from top, t
 
 ## Demo video angle
 Don't claim "we caught a manipulation". Say this instead: *"INFINITE went 10x in five minutes on a $60k pool. Was that price real? Partly. But only $1k of it could actually be sold. Tailfeed tells your protocol both numbers."*
+
+## Exit depth: formula vs measurement (3 Dec)
+
+Every feed showed exit depth = 1.3% of pool liquidity. That is exact for constant-product pools
+(pumpswap, Raydium AMM/CPMM): selling until the price is 5% lower always takes
+(1/sqrt(0.95) - 1) / 2 = 1.3% of a balanced pool. It has no basis for concentrated-liquidity pools
+(Coingecko dex ids `meteora` = Meteora DLMM, `orca` = Whirlpools, `raydium-clmm`), which hold a large
+share of liquidity for some feeds:
+
+| Token | Concentrated-liquidity share (pools >= $5k) |
+|---|---|
+| INFINITE | 0% (pumpswap only) |
+| WOJAK | ~9% |
+| Fartcoin | ~17% |
+| baton | ~37% |
+| SI | ~40% |
+
+Also found: graduated tokens still list their pump.fun bonding curve with reserves (INFINITE: $5.5k)
+although it no longer trades. These should be excluded.
+
+**Tried and rejected: impact measured from trades.** `aggregator/src/depth-probe.ts` regresses the
+change in each pool's SOL price between trades on signed trade size (Coingecko `/pools/{pool}/trades`,
+300 trades). On constant-product pools, where the right answer is known, it overstated depth by
+1.1x to 2.9x every time, and on small pools it ranged 0.04x to 50x. Arbitrage pulls the price back
+between trades, so impact looks smaller than it is. Overstating depth is the unsafe direction for a
+lender, so this is not used.
+
+**Next:** compute depth for concentrated pools from their onchain state on mainnet (DLMM bins,
+Whirlpool / CLMM liquidity and ticks), keep the exact formula for constant-product pools.
+
+**Done (3 Dec):** `aggregator/src/depth.ts` measures concentrated pools from mainnet state (decoder chosen
+by the pool account's owner program). Decode check (`npm run depth -- <mint>`): implied pool prices
+within 1.6% of Coingecko's for every DLMM, Whirlpool and Raydium CLMM pool. Per-pool measured/formula
+ranged 0.02x (liquidity parked away from the price) to 71x (tight 5 bps DLMM bins). Feed totals moved
+from 1.30% of liquidity everywhere to INFINITE 1.30%, WOJAK 1.55%, SI 1.58%, Fartcoin 1.84%, baton 2.15%.
+Open issue (pre-existing): pool count per round swings when Coingecko prices briefly diverge >2%,
+so exit depth can jump between rounds.

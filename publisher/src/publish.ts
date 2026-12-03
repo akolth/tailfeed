@@ -10,7 +10,8 @@
 
 import { mkdirSync, appendFileSync } from "node:fs";
 import { PublicKey, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
-import { aggregate, apiBase, fetchPools } from "../../aggregator/src/aggregate.ts";
+import { EXIT_DROP, aggregate, apiBase, fetchPools } from "../../aggregator/src/aggregate.ts";
+import { withMeasuredDepth } from "../../aggregator/src/depth.ts";
 import { DEFAULT_SMOOTHER, step, type SmootherState } from "../../aggregator/src/smoother.ts";
 import { DEMO_FEEDS, connection, decodeFeed, feedPda, loadWallet, toWad, updateFeedIx, type Feed } from "./program.ts";
 
@@ -43,7 +44,7 @@ const close = (a: number, b: number) => Math.abs(a - b) <= Math.max(Math.abs(a),
 
 async function publishOne(symbol: string, mintStr: string) {
   const mint = new PublicKey(mintStr);
-  const result = aggregate(mintStr, await fetchPools(mintStr), source);
+  const result = aggregate(mintStr, await withMeasuredDepth(mintStr, await fetchPools(mintStr), EXIT_DROP), source);
   const before = await readFeed(mint);
 
   const observedAt = Math.floor(Date.now() / 1000);

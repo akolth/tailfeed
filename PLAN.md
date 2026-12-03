@@ -60,7 +60,7 @@ Decided 1 Dec: submit on **13 Dec** and keep 14–15 Dec as buffer. The official
 | Thu 4 Dec | Program tests; read helper for other programs; **deploy to devnet** | ✅ deployed 2 Dec; 5 feeds created |
 | Fri 5 Dec | **Publisher:** pushes live feeds to devnet every ~30s | ✅ live 3 Dec, every 60s from the Mac |
 | Sat 6 – Mon 8 Dec | **Demo lending program:** borrow limit set by exit depth; end-to-end on devnet | ✅ done 3 Dec: 5 markets on devnet |
-| Tue 9 – Wed 10 Dec | **Website:** feed explorer and lending demo screen | |
+| Tue 9 – Wed 10 Dec | **Website:** feed explorer and lending demo screen | Built 3 Dec (`npm run web`, localhost:5173); hosting still to do |
 | Thu 11 Dec | README in the required format, screenshots and GIFs, repo goes public. **Move the publisher to GitHub Actions** (every 5 min, own low-balance publisher wallet, CoinGecko key and wallet as encrypted secrets) so feeds stay live through judging on 22 Dec | |
 | Fri 12 Dec | Record the 3-minute demo video; fill in SUBMISSION.md | |
 | **Sat 13 Dec** | **Submit on Superteam Earn** | |

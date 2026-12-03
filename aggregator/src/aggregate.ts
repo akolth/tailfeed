@@ -13,6 +13,13 @@ type PoolQuote = {
   priceUsd: number;
   liquidityUsd: number;
   volume24hUsd: number;
+  /** USD price of the other token in the pool, used to value measured depth. */
+  pairedPriceUsd?: number;
+  /** Set by withMeasuredDepth (depth.ts); otherwise the constant-product formula is used. */
+  exitDepthUsd?: number;
+  depthMethod?: string;
+  /** Set when the pool must not be used at all (for example a dead bonding curve). */
+  excluded?: string;
 };
 
 export type FeedResult = {
@@ -22,6 +29,8 @@ export type FeedResult = {
   liquidityUsd: number;
   exitDepthUsd: number;
   exitDepthDropPct: number;
+  /** Share of the used pools' liquidity whose exit depth was measured from pool state, not the formula. */
+  exitDepthMeasuredPct: number;
   poolsUsed: number;
   poolsRejected: { pool: string; name: string; reason: string }[];
   naiveTopVolumePriceUsd: number | null;
@@ -87,6 +96,7 @@ export async function fetchPools(mint: string, pages = 5): Promise<PoolQuote[]> 
         priceUsd,
         liquidityUsd: Number(a.reserve_in_usd) || 0,
         volume24hUsd: Number(a.volume_usd?.h24) || 0,
+        pairedPriceUsd: Number(isBase ? a.quote_token_price_usd : a.base_token_price_usd) || 0,
       });
     }
     if ((body.data ?? []).length < 20) break;
@@ -105,17 +115,24 @@ function weightedMedian(values: { v: number; w: number }[]): number {
   return sorted[sorted.length - 1].v;
 }
 
-// Constant-product approximation: selling dx of a token with x on its side of the pool
-// moves price by (x/(x+dx))^2. Solve for the dx that causes `drop`. The token side holds
-// about half the pool's USD reserve. Conservative for concentrated-liquidity pools.
-function exitDepthForPool(liquidityUsd: number, drop: number): number {
-  const tokenSideUsd = liquidityUsd / 2;
-  return tokenSideUsd * (1 / Math.sqrt(1 - drop) - 1);
+// Constant-product pools: selling dx of a token with x on its side of the pool moves price by
+// (x/(x+dx))^2. Solve for the dx that causes `drop`; the token side holds half the pool's USD reserve.
+// Exact for constant-product pools. Concentrated-liquidity pools get a measured depth instead
+// (see depth.ts); this formula is only their fallback.
+function exitDepthForPool(p: PoolQuote, drop: number): number {
+  if (p.exitDepthUsd !== undefined && Number.isFinite(p.exitDepthUsd)) return Math.max(0, p.exitDepthUsd);
+  return (p.liquidityUsd / 2) * (1 / Math.sqrt(1 - drop) - 1);
 }
+
+export const EXIT_DROP = CONFIG.exitDropPct;
 
 export function aggregate(mint: string, pools: PoolQuote[], source = ""): FeedResult {
   const rejected: FeedResult["poolsRejected"] = [];
   let candidates = pools.filter((p) => {
+    if (p.excluded) {
+      rejected.push({ pool: p.pool, name: p.name, reason: p.excluded });
+      return false;
+    }
     if (p.liquidityUsd < CONFIG.minLiquidityUsd) {
       rejected.push({ pool: p.pool, name: p.name, reason: `liquidity $${Math.round(p.liquidityUsd)} below floor` });
       return false;
@@ -155,8 +172,10 @@ export function aggregate(mint: string, pools: PoolQuote[], source = ""): FeedRe
     priceUsd: price,
     confidenceUsd: Math.sqrt(variance),
     liquidityUsd: totalW,
-    exitDepthUsd: candidates.reduce((s, p) => s + exitDepthForPool(p.liquidityUsd, CONFIG.exitDropPct), 0),
+    exitDepthUsd: candidates.reduce((s, p) => s + exitDepthForPool(p, CONFIG.exitDropPct), 0),
     exitDepthDropPct: CONFIG.exitDropPct * 100,
+    exitDepthMeasuredPct: (candidates.filter((p) => p.depthMethod && p.depthMethod !== "constant-product")
+      .reduce((s, p) => s + p.liquidityUsd, 0) / totalW) * 100,
     poolsUsed: candidates.length,
     poolsRejected: rejected,
     naiveTopVolumePriceUsd: topVolume?.priceUsd ?? null,
@@ -173,7 +192,7 @@ async function main() {
     process.exit(1);
   }
   const { source } = apiBase();
-  const pools = await fetchPools(mint);
+  const pools = await withMeasuredDepth(mint, await fetchPools(mint), CONFIG.exitDropPct);
   const feed = aggregate(mint, pools, source);
   // Seed the smoother from the deepest pool's last 6 hours, then apply the live aggregate.
   const deepest = [...pools].sort((a, b) => b.liquidityUsd - a.liquidityUsd)[0];
@@ -190,11 +209,12 @@ async function main() {
   console.log(`  collateral   $${smooth.collateral.toPrecision(6)}  = min(spot, EMA), what a lender should use`);
   console.log(`  naive price  $${feed.naiveTopVolumePriceUsd?.toPrecision(6)} (top-volume pool only)`);
   console.log(`  liquidity    ${usd(feed.liquidityUsd)} across ${feed.poolsUsed} pools (spread ${feed.poolSpreadPct.toFixed(2)}%)`);
-  console.log(`  exit depth   ${usd(feed.exitDepthUsd)} sellable before a ${feed.exitDepthDropPct}% drop (estimate)`);
+  console.log(`  exit depth   ${usd(feed.exitDepthUsd)} sellable before a ${feed.exitDepthDropPct}% drop (${feed.exitDepthMeasuredPct.toFixed(0)}% of liquidity measured from pool state)`);
   for (const r of feed.poolsRejected) console.log(`  rejected     ${r.name}: ${r.reason}`);
   console.log(`  Data by Coingecko API · ${feed.source}`);
 }
 
 import { pathToFileURL } from "node:url";
 import { seed, step } from "./smoother.ts";
+import { withMeasuredDepth } from "./depth.ts";
 if (import.meta.url === pathToFileURL(process.argv[1]).href) main().catch((e) => { console.error(e.message); process.exit(1); });

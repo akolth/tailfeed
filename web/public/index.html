@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Tailfeed</title>
+  <meta name="description" content="Collateral price and exit depth for Solana tokens no oracle covers, published onchain. Data by Coingecko API." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,600;112,700;125,800&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js" defer></script>
+  <script src="app.js" type="module"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-in">
+      <a class="wordmark" href="#/">Tailfeed</a>
+      <span class="tagline">Collateral prices for Solana's long tail</span>
+      <nav aria-label="Main">
+        <a href="#/" data-nav="feeds">Feeds</a>
+        <a href="#/borrow" data-nav="borrow">Borrow</a>
+        <a href="#/method" data-nav="method">Method</a>
+      </nav>
+      <span class="net" id="net">Solana devnet</span>
+    </div>
+  </header>
+
+  <main id="view" class="wrap" aria-live="polite"></main>
+
+  <footer class="colophon">
+    <div class="wrap colophon-in">
+      <p><b>Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Coingecko API</a>.</b>
+        Pool prices, liquidity and volume come from Coingecko's onchain DEX data.</p>
+      <p class="fig">Oracle program <a id="prog-oracle" target="_blank" rel="noopener">4VknSN9b…LZfEwv</a>
+        · Lend demo <a id="prog-lend" target="_blank" rel="noopener">4MUprZtr…6hcQwS</a></p>
+      <p>Built for the Long Tail hackathon by Coingecko API × Superteam. A devnet demo, not financial advice.</p>
+    </div>
+  </footer>
+</body>
+</html>
