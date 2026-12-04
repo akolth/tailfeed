@@ -5,6 +5,11 @@
 #   kill $(cat publisher/out/run.pid)   stop it
 cd "$(dirname "$0")/.." || exit 1
 mkdir -p publisher/out
+# One publisher at a time: a second copy would send every update twice.
+if [ -f publisher/out/run.pid ] && kill -0 "$(cat publisher/out/run.pid)" 2>/dev/null; then
+  echo "publisher already running (supervisor pid $(cat publisher/out/run.pid)); not starting another"
+  exit 0
+fi
 (
   while true; do
     caffeinate -i node --env-file-if-exists=.env publisher/src/publish.ts
