@@ -120,24 +120,48 @@ All data via @coingecko_api. Building for #LongTail with @superteam.
 
 Refresh the numbers before posting: `npm run status`, or the last lines of `publisher/out/publisher.log`.
 
-**Tweet 1** (~250 characters)
+**Tweet 1** (matches the square cut: the SI quote is the live Tailfeed Lend quote from 3 Dec)
 
 > Tailfeed is live on Solana devnet.
 >
-> 5 long-tail tokens, a fresh price every 60s from @coingecko_api pool data, circuit breaker enforced onchain.
+> Borrow against $50,000 of SI:
+> a spot-price lender gives you $25,000.
+> Only $20,145 of SI can be sold before a 5% drop.
 >
-> INFINITE: $0.000137 a token, but only ~$430 can be sold before a 5% drop.
+> Tailfeed Lend gives $10,072: 50% of what could actually be sold.
 >
-> Lenders need the second number.
+> Prices from @coingecko_api pool data, every 60s.
 
 **Tweet 2** (reply)
 
-> Every update is checked twice: the publisher predicts what the program will do, then reads the result back from chain.
+> Overnight, two copies of our publisher ran at once and raced each other.
 >
-> 50 updates so far, 0 mismatches.
->
-> Program: explorer.solana.com/address/4VknSN9bJYo7FZfCB3Cas9WWZLMQPwQZo6Myg3LZfEwv?cluster=devnet
+> Every update is checked twice: the publisher predicts what the program will do, then reads the result back from chain. That check flagged it. One fix later, every update matches again.
 >
 > @superteam
 
-**Visual:** screenshot of `publisher/out/publisher.log` scrolling in the terminal (a short screen recording is better), or the program page on Solana Explorer.
+**Visual:** the square cut, `tailfeed-motion/out/tailfeed-square.mp4`.
+
+## Post 4: the explorer (Fri 5 Dec; numbers from tailfeed.xyz at 19:55 UTC)
+
+**Tweet 1**
+
+> Fartcoin has $4M in pool liquidity.
+>
+> Only $59.8k of it can be sold before the price drops 5%. That's 1.5%.
+>
+> Every token we track sits between 1.3% and 1.5%.
+>
+> The Tailfeed explorer is live: onchain feeds, refreshed every 60s from @coingecko_api pool data.
+>
+> tailfeed.xyz
+
+**Tweet 2** (reply)
+
+> Exit depth sets the lending limit: the demo market lends at most 50% of what could actually be sold.
+>
+> INFINITE: $27.6k of liquidity, $358 sellable, $179 lendable.
+>
+> Every number on the page is read straight from each token's feed account on Solana devnet. @superteam
+
+**Visual:** `content/visuals/post4-explorer.jpg` and `post4-explorer-2.jpg`, or a short screen recording scrolling tailfeed.xyz.
