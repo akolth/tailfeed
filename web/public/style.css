@@ -55,7 +55,9 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 sup { font: 500 10px var(--fig); color: var(--ink-2); margin-left: 2px; }
 
 /* masthead */
-.masthead { border-bottom: 2px solid var(--ink); background: var(--paper); position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; }
+/* Pinned at the very top and padded by the status-bar height, so its own background covers the
+   strip under the phone's status bar instead of leaving page content scrolling through it. */
+.masthead { border-bottom: 2px solid var(--ink); background: var(--paper); position: sticky; top: 0; padding-top: env(safe-area-inset-top, 0px); z-index: 5; }
 .masthead-in { display: flex; align-items: baseline; gap: var(--s5); padding-block: var(--s4); flex-wrap: wrap; }
 .wordmark { font: 800 22px/1 var(--display); font-stretch: 125%; letter-spacing: .02em; text-transform: uppercase; text-decoration: none; }
 .tagline { color: var(--ink-2); font-size: 14px; }
@@ -166,7 +168,7 @@ td.note { color: var(--ink-2); padding-block: var(--s5); }
 
 /* borrow: the haircut ledger */
 .borrow { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: var(--s7); margin-top: var(--s7); align-items: start; }
-.terms { display: grid; gap: var(--s5); position: sticky; top: 96px; }
+.terms { display: grid; gap: var(--s5); position: sticky; top: calc(96px + env(safe-area-inset-top, 0px)); }
 .terms label { display: grid; gap: var(--s1); font-size: 13px; color: var(--ink-2); }
 select, input { font: 500 18px var(--fig); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-bottom: 2px solid var(--ink);
   border-radius: 0; padding: 10px 12px; width: 100%; appearance: none; }
