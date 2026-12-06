@@ -165,3 +165,27 @@ Refresh the numbers before posting: `npm run status`, or the last lines of `publ
 > Every number on the page is read straight from each token's feed account on Solana devnet. @superteam
 
 **Visual:** `content/visuals/post4-explorer.jpg` and `post4-explorer-2.jpg`, or a short screen recording scrolling tailfeed.xyz.
+
+## Post 5: the lending demo (Mon 8 Dec; numbers from tailfeed.xyz/#/borrow at 12:40 UTC, 6 Dec; refresh before posting)
+
+**Tweet 1**
+
+> Deposit $50,000 of INFINITE as collateral.
+>
+> A lender that trusts spot price lends you $25,000.
+>
+> Tailfeed Lend lends $126.50.
+>
+> Only $253 of INFINITE can be sold before the price drops 5%. The other $24,747 would be unsecured: that's how thin tokens become bad debt.
+
+**Tweet 2** (reply)
+
+> The quote is the lending program's own read-only instruction, run against the live feed on Solana devnet. No wallet needed.
+>
+> Recoverable value = what could actually be sold, × 50% LTV. Loans are refused if the feed is over 10 minutes old.
+>
+> Try it: tailfeed.xyz/#/borrow
+>
+> Data by @coingecko_api, built for #LongTail with @superteam
+
+**Visual:** `content/visuals/post5-borrow.jpg`, or a screen recording switching between the $1K and $250K deposits.
