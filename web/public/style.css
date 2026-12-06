@@ -258,6 +258,9 @@ code { font: 400 .9em var(--fig); background: var(--tint); padding: 1px 5px; }
   .net { margin-left: auto; }
   .borrow { grid-template-columns: minmax(0, 1fr); gap: var(--s6); }
   .terms { position: static; }
+  /* On phones the header scrolls away with the page. In-app browsers (X, Telegram) report a top inset
+     that does not match what they draw, so a pinned header left a gap that page content showed through. */
+  .masthead { position: static; }
   .kv { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .depth-row { grid-template-columns: 1fr auto; }
   .depth-row .bars { grid-column: 1 / -1; grid-row: 2; }
