@@ -166,7 +166,7 @@ Refresh the numbers before posting: `npm run status`, or the last lines of `publ
 
 **Visual:** `content/visuals/post4-explorer.jpg` and `post4-explorer-2.jpg`, or a short screen recording scrolling tailfeed.xyz.
 
-## Post 5: the lending demo (Mon 8 Dec; numbers from tailfeed.xyz/#/borrow at 12:40 UTC, 6 Dec; refresh before posting)
+## Post 5: the lending demo (Mon 7 Dec; numbers from tailfeed.xyz/#/borrow at 08:04 UTC, 7 Dec)
 
 **Tweet 1**
 
@@ -174,9 +174,9 @@ Refresh the numbers before posting: `npm run status`, or the last lines of `publ
 >
 > A lender that trusts spot price lends you $25,000.
 >
-> Tailfeed Lend lends $126.50.
+> Tailfeed Lend lends $90.50.
 >
-> Only $253 of INFINITE can be sold before the price drops 5%. The other $24,747 would be unsecured: that's how thin tokens become bad debt.
+> Only $181 of INFINITE can be sold before the price drops 5%. The other $24,819 would be unsecured: that's how thin tokens become bad debt.
 
 **Tweet 2** (reply)
 
