@@ -48,23 +48,23 @@ For each token mint:
 - **The money shot for the demo video:** a chart of the oracle price against a naive single-pool price during a real thin-pool pump. It shows the naive price would have let someone borrow against fake value.
 - Shows "Data by Coingecko API" wherever its data appears, as the rules require.
 
-## Plan: submit on Sat 13 Dec, two days early
+## Plan: submit on Sun 13 Dec, two days early
 
 Decided 1 Dec: submit on **13 Dec** and keep 14–15 Dec as buffer. The official deadline is 15 Dec, 23:59 UTC.
 
 | Date | Goal | Status |
 |---|---|---|
-| Mon 1 Dec | Register, API key, toolchain, aggregator, research, visuals, first threads | ✅ done |
-| Tue 2 Dec | Post Thread 1. Finish Anchor install, scaffold the Solana program | ✅ program built |
-| Wed 3 Dec | Post Thread 2. **Onchain program:** Config, Feed, update with circuit breaker | ✅ done |
-| Thu 4 Dec | Program tests; read helper for other programs; **deploy to devnet** | ✅ deployed 2 Dec; 5 feeds created |
-| Fri 5 Dec | **Publisher:** pushes live feeds to devnet every ~30s | ✅ live 3 Dec, every 60s from the Mac |
-| Sat 6 – Mon 8 Dec | **Demo lending program:** borrow limit set by exit depth; end-to-end on devnet | ✅ done 3 Dec: 5 markets on devnet |
-| Tue 9 – Wed 10 Dec | **Website:** feed explorer and lending demo screen | Built 3 Dec (`npm run web`, localhost:5173); hosting still to do |
-| Thu 11 Dec | README in the required format, screenshots and GIFs, repo goes public. **Move the publisher to GitHub Actions** (every 5 min, own low-balance publisher wallet, CoinGecko key and wallet as encrypted secrets) so feeds stay live through judging on 22 Dec | |
-| Fri 12 Dec | Record the 3-minute demo video; fill in SUBMISSION.md | |
-| **Sat 13 Dec** | **Submit on Superteam Earn** | |
-| Sun 14 – Mon 15 Dec | Buffer only. Fix anything that breaks, and update the submission if Earn allows edits | |
+| Tue 1 Dec | Register, API key, toolchain, aggregator, research, visuals, first threads | ✅ done |
+| Wed 2 Dec | Post Thread 1. Finish Anchor install, scaffold the Solana program | ✅ program built |
+| Thu 3 Dec | Post Thread 2. **Onchain program:** Config, Feed, update with circuit breaker | ✅ done |
+| Fri 4 Dec | Program tests; read helper for other programs; **deploy to devnet** | ✅ deployed 2 Dec; 5 feeds created |
+| Sat 5 Dec | **Publisher:** pushes live feeds to devnet every ~30s | ✅ live 3 Dec, every 60s from the Mac |
+| Sun 6 – Tue 8 Dec | **Demo lending program:** borrow limit set by exit depth; end-to-end on devnet | ✅ done 3 Dec: 5 markets on devnet |
+| Wed 9 – Thu 10 Dec | **Website:** feed explorer and lending demo screen | Built 3 Dec (`npm run web`, localhost:5173); hosting still to do |
+| Fri 11 Dec | README in the required format, screenshots and GIFs, repo goes public. **Move the publisher to GitHub Actions** (every 5 min, own low-balance publisher wallet, CoinGecko key and wallet as encrypted secrets) so feeds stay live through judging on 22 Dec | |
+| Sat 12 Dec | Record the 3-minute demo video; fill in SUBMISSION.md | |
+| **Sun 13 Dec** | **Submit on Superteam Earn** | |
+| Mon 14 – Tue 15 Dec | Buffer only. Fix anything that breaks, and update the submission if Earn allows edits | |
 
 **If we fall behind, cut in this order:** website polish first, then the lending UI (show it from the command line). Never cut the onchain program, the publisher or the README.
 

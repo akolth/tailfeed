@@ -1,6 +1,6 @@
 # Superteam Earn submission (draft)
 
-Official deadline: 15 Dec 2026, 23:59 UTC. **Our target: Sat 13 Dec**, keeping 14–15 Dec as buffer.
+Official deadline: 15 Dec 2026, 23:59 UTC. **Our target: Sun 13 Dec**, keeping 14–15 Dec as buffer.
 Track: **Trading & Financial Markets**.
 
 | Field | Answer |

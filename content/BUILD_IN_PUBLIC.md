@@ -14,19 +14,19 @@ The track rules ask us to share progress on X and tag **@coingecko_api** and **@
 
 | Date | Post | Visual |
 |---|---|---|
-| **Tue 2 Dec** | Thread 1: what we're building and why | `01-the-gap.png`, `03-how-it-works.png` |
-| **Wed 3 Dec** | Thread 2: the INFINITE 8.7× candle, and the bug it found in our breaker | `02-infinite-9x.png` |
-| Thu 4 Dec | Short post: "16 tests, including a replay of real market data" (screenshot of passing tests) | test output |
-| Thu 4 Dec | Onchain program deployed to devnet, with an explorer link | Solana Explorer screenshot |
-| Fri 5 Dec | Live feeds updating on devnet (screen recording) | GIF |
-| Mon 8 Dec | Lending demo: the borrow limit is set by exit depth, not price | GIF |
-| Wed 10 Dec | Feed explorer web app | screenshot |
-| Thu 11 Dec | Repo goes public, with a call for feedback | repo card |
-| Sat 13 Dec | Submitted, with the demo video | video |
+| **Wed 2 Dec** | Thread 1: what we're building and why | `01-the-gap.png`, `03-how-it-works.png` |
+| **Thu 3 Dec** | Thread 2: the INFINITE 8.7× candle, and the bug it found in our breaker | `02-infinite-9x.png` |
+| Fri 4 Dec | Short post: "16 tests, including a replay of real market data" (screenshot of passing tests) | test output |
+| Fri 4 Dec | Onchain program deployed to devnet, with an explorer link | Solana Explorer screenshot |
+| Sat 5 Dec | Live feeds updating on devnet (screen recording) | GIF |
+| Mon 7 Dec | Lending demo: the borrow limit is set by exit depth, not price | GIF |
+| Thu 10 Dec | Feed explorer web app | screenshot |
+| Fri 11 Dec | Repo goes public, with a call for feedback | repo card |
+| Sun 13 Dec | Submitted, with the demo video | video |
 
 ---
 
-## Thread 1: Tue 2 Dec
+## Thread 1: Wed 2 Dec
 
 **1/**
 A $14.3M token on Solana.
@@ -74,7 +74,7 @@ Follow along 👀
 
 ---
 
-## Thread 2: Wed 3 Dec
+## Thread 2: Thu 3 Dec
 
 **1/**
 On 30 Nov at 14:15 UTC, a Solana token went 8.7× in one five-minute candle.
@@ -142,7 +142,7 @@ Refresh the numbers before posting: `npm run status`, or the last lines of `publ
 
 **Visual:** the square cut, `tailfeed-motion/out/tailfeed-square.mp4`.
 
-## Post 4: the explorer (Fri 5 Dec; numbers from tailfeed.xyz at 19:55 UTC)
+## Post 4: the explorer (Sat 5 Dec; numbers from tailfeed.xyz at 19:55 UTC)
 
 **Tweet 1**
 
@@ -166,7 +166,7 @@ Refresh the numbers before posting: `npm run status`, or the last lines of `publ
 
 **Visual:** `content/visuals/post4-explorer.jpg` and `post4-explorer-2.jpg`, or a short screen recording scrolling tailfeed.xyz.
 
-## Post 5: the lending demo (Mon 7 Dec; numbers from tailfeed.xyz/#/borrow at 08:04 UTC, 7 Dec)
+## Post 5: the lending demo (Mon 7 Dec; numbers from tailfeed.xyz/#/borrow at 20:12 UTC, 7 Dec)
 
 **Tweet 1**
 
@@ -174,9 +174,9 @@ Refresh the numbers before posting: `npm run status`, or the last lines of `publ
 >
 > A lender that trusts spot price lends you $25,000.
 >
-> Tailfeed Lend lends $90.50.
+> Tailfeed Lend lends $81.50.
 >
-> Only $181 of INFINITE can be sold before the price drops 5%. The other $24,819 would be unsecured: that's how thin tokens become bad debt.
+> Only $163 of INFINITE can be sold before the price drops 5%. The other $24,837 would be unsecured: that's how thin tokens become bad debt.
 
 **Tweet 2** (reply)
 
@@ -189,3 +189,35 @@ Refresh the numbers before posting: `npm run status`, or the last lines of `publ
 > Data by @coingecko_api, built for #LongTail with @superteam
 
 **Visual:** `content/visuals/post5-borrow.jpg`, or a screen recording switching between the $1K and $250K deposits.
+
+## Post 6: the vibe-coded app hacker checklist (Wed 9 Dec; attacks simulated on devnet at 08:20 UTC, 9 Dec)
+
+**Tweet 1**
+
+> There's a checklist going round: what a hacker tries on your vibe-coded app.
+>
+> We ran it against Tailfeed.
+>
+> "Edit the price": a random wallet tried to set INFINITE's price 850× higher. The program refused: NotAPublisher.
+>
+> Then it tried to add itself as a publisher. Refused again: only the admin wallet can.
+
+**Tweet 2** (reply)
+
+> The rest:
+>
+> Borrow −1: amounts can't go negative, and zero is rejected.
+> Borrow 100 times: every borrow checks what's left under the position and market caps.
+> API key in the browser: keys stay on the server.
+> /admin: a 404. Admin actions need the admin wallet's signature, onchain.
+> Login, signup, prompt injection: there's no login and no AI.
+
+**Tweet 3** (reply)
+
+> The checks live in the program, not the page. Change the frontend all you like; the chain still says no.
+>
+> tailfeed.xyz
+>
+> Data by @coingecko_api, built for #LongTail with @superteam
+
+**Visual:** `content/visuals/post6-hacker-checklist.jpg` (the two refusals, from simulated transactions against the live devnet program).
