@@ -221,3 +221,35 @@ Refresh the numbers before posting: `npm run status`, or the last lines of `publ
 > Data by @coingecko_api, built for #LongTail with @superteam
 
 **Visual:** `content/visuals/post6-hacker-checklist.jpg` (the two refusals, from simulated transactions against the live devnet program).
+
+## Post 7: the breaker, replayed onchain (Thu 10 Dec; numbers from the 3 Dec devnet replay, publisher/out/updates.jsonl)
+
+**Tweet 1**
+
+> Last week we showed INFINITE going 8.7× in one five-minute candle.
+>
+> So we replayed those exact candles through our live Solana devnet program, one every 5 minutes, to watch the breaker do its job.
+>
+> 14:10: the price drops 59%. Collateral takes the drop at once.
+> 14:15: it prints $0.000156, 8.7× higher. The breaker holds. Collateral stays at $0.000042.
+> 14:20: still holding.
+> 14:25: third update in the same direction. Confirmed.
+
+**Tweet 2** (reply)
+
+> Even after confirming, the collateral price only climbs as fast as its 30-minute average. At 14:25 the price was $0.000131; a lender using Tailfeed valued the collateral at $0.000055.
+>
+> Slow to trust a pump, fast to respect a crash.
+>
+> Every point in the chart is an onchain update. Here's the one that confirmed the jump:
+> explorer.solana.com/tx/5quiK5525uuSNFXV8ZwqZAqgLqoYCyuSf12YAdJ1Tf9DZHeRk62QHSAncExJ2FFHEUdqUPPTG9dNeZxHsejJeQVQ?cluster=devnet
+
+**Tweet 3** (reply)
+
+> Most of the long tail trades in one pool. When that pool moves 8.7× in five minutes, the oracle is the last line of defence.
+>
+> tailfeed.xyz
+>
+> Data by @coingecko_api, built for #LongTail with @superteam
+
+**Visual:** `content/visuals/post7-replay-breaker.jpg` (chart of the replay's first 14 onchain updates).
