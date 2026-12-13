@@ -107,7 +107,7 @@ The real tokens trade on mainnet, so on devnet each lend market uses a mock toke
 
 ## Run it
 
-Requires Node 23+.
+Requires Node 23.6 or later (Node 24 LTS recommended), which runs the TypeScript directly with no build step. The Rust tests need Cargo. No API key is needed to try it: without one, the feed command uses Coingecko's public onchain API.
 
 ```bash
 git clone https://github.com/akolth/tailfeed && cd tailfeed
