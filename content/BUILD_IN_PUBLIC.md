@@ -253,3 +253,41 @@ Refresh the numbers before posting: `npm run status`, or the last lines of `publ
 > Data by @coingecko_api, built for #LongTail with @superteam
 
 **Visual:** `content/visuals/post7-replay-breaker.jpg` on Tweet 1 (chart of the replay's first 14 onchain updates).
+
+## Post 8: the repo goes public (Fri 11 Dec)
+
+**Tweet 1** (253 characters)
+
+> Tailfeed is now open source.
+>
+> A price and exit-depth oracle for Solana's long tail: the onchain program, a lender that uses it, the publisher and the explorer.
+>
+> Every number we've posted came from this code. Tell us what breaks.
+>
+> github.com/akolth/tailfeed
+
+**Tweet 2** (reply, 226 characters)
+
+> Good places to start:
+>
+> programs/tailfeed: the feed and its circuit breaker
+> programs/tailfeed-lend: borrow limits set by exit depth
+> aggregator: how @coingecko_api pool data becomes one price
+>
+> Built for #LongTail with @superteam
+
+## Post 9: the demo video (Sun 13 Dec, posted; linked as the Tweet Link in the Superteam Earn submission)
+
+**Tweet** (275 characters; the YouTube link shows as a video card)
+
+> Tailfeed demo, in under 3 minutes.
+>
+> Deposit $50K of INFINITE. A spot-price lender lends $25,000. Tailfeed Lend lends under $100: all you could get back by selling.
+>
+> Price and exit depth, onchain on Solana. Data by @coingecko_api
+>
+> https://youtu.be/0lHch3y1StU
+>
+> #LongTail @superteam
+
+The "under $100" is the live Borrow quote at recording time: $88.50 on 13 Dec.

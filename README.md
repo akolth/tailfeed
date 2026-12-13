@@ -124,6 +124,8 @@ cp .env.example .env   # add COINGECKO_API_KEY; a free Helius devnet URL for SOL
 | `npm run publish` | The publisher: one round per minute (needs a wallet allowed by the program's config) |
 | `npm run replay -- --start` | Start a fresh breaker-demo replay feed and lend market |
 
+The live feeds are published by [GitHub Actions](.github/workflows/publisher.yml), not a server or a laptop. Each run publishes every minute for just under six hours, and the next run is already queued, so the feeds stay fresh. You can see every run, with its log, in the repo's [Actions tab](https://github.com/akolth/tailfeed/actions/workflows/publisher.yml). Its wallet is a second publisher approved in the program's config, holding only devnet SOL for fees.
+
 Publishing to the deployed programs needs the admin wallet. To run your own oracle:
 1. Deploy both programs with Anchor and update the program IDs.
 2. Run `npm run setup`, then `npm run lend:setup`.
@@ -138,6 +140,7 @@ publisher/    pushes each feed onchain every minute; breaker-demo replay
 lend/         client and devnet setup for the lending demo
 web/          the explorer: static site + three API routes (feeds, history, quote)
 research/     the survey and findings behind the design
+.github/      the workflow that runs the publisher every minute
 ```
 
 ## Limits, honestly
