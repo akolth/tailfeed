@@ -1,1 +1,63 @@
+# Runs the Tailfeed publisher on GitHub instead of a laptop.
+#
+# Each run publishes every minute for about 5h50m (GitHub stops jobs at 6h), then exits. The
+# schedule queues the next run every 30 minutes, and the concurrency group lets only one run
+# publish at a time; the queued run starts as soon as the current one finishes, so the feeds
+# never go stale for more than a minute or two.
+#
+# Repository secrets it needs:
+#   PUBLISHER_KEY      the CI publisher wallet's keypair JSON (a devnet wallet approved in the
+#                      Tailfeed config with set_publishers; it holds only devnet SOL for fees)
+#   COINGECKO_API_KEY  Coingecko API key
+#   SOLANA_RPC_URL     devnet RPC URL
+#   MAINNET_RPC_URL    mainnet RPC URL (read-only, for concentrated-liquidity exit depth)
+name: Publisher
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: publisher
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci --omit=dev
+
+      - name: Publish for 5h50m
+        env:
+          PUBLISHER_KEY: ${{ secrets.PUBLISHER_KEY }}
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL }}
+          MAINNET_RPC_URL: ${{ secrets.MAINNET_RPC_URL }}
+        run: |
+          for v in PUBLISHER_KEY COINGECKO_API_KEY SOLANA_RPC_URL MAINNET_RPC_URL; do
+            if [ -z "$(printenv "$v")" ]; then echo "::error::Repository secret $v is not set"; exit 1; fi
+          done
+          umask 077
+          printf '%s' "$PUBLISHER_KEY" > "$RUNNER_TEMP/publisher.json"
+          unset PUBLISHER_KEY
+          export PUBLISHER_KEYPAIR="$RUNNER_TEMP/publisher.json"
+          end=$((SECONDS + 21000))
+          # The publisher exits on purpose when it gets stuck (see publish.ts); start a fresh one.
+          while [ "$SECONDS" -lt "$end" ]; do
+            timeout "$((end - SECONDS))" node publisher/src/publish.ts || true
+            if [ "$SECONDS" -lt "$end" ]; then sleep 10; fi
+          done
+          rm -f "$RUNNER_TEMP/publisher.json"
 
